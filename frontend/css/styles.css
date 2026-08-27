@@ -1,6 +1,6 @@
 /* ==========================================================================
-   ONGC eRTMAC-NWIS | SIH 2026 Grand Finale Winning Edition
-   Premium Enterprise Design System (Glassmorphism & High-Tech Dark UI)
+   ONGC eRTMAC-NWIS | SIH 2026 Winning Edition
+   Premium Enterprise Design System (Dark & Light UI Theme Engine)
    ========================================================================== */
 
 @import url('https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500;600;700;800&family=Inter:wght@300;400;500;600;700;800&family=Outfit:wght@500;600;700;800;900&display=swap');
@@ -14,76 +14,188 @@
   --accent-cyan: #06B6D4;
   --accent-cyan-glow: rgba(6, 182, 212, 0.35);
   --accent-emerald: #10B981;
+  
+  /* Theme-specific tokens (Dark by default) */
   --bg-main: #060A13;
-  --bg-card: rgba(13, 22, 38, 0.75);
-  --border-card: rgba(26, 43, 71, 0.7);
+  --bg-card: rgba(11, 19, 34, 0.85);
+  --bg-subcard: rgba(5, 9, 20, 0.7);
+  --border-card: rgba(28, 45, 75, 0.7);
+  --text-primary: #F8FAFC;
+  --text-secondary: #94A3B8;
+  --text-muted: #64748B;
+  --header-bg: linear-gradient(to right, #5C0C0E, #8B181B, #450A0B);
+  --ribbon-bg: #040710;
+  --nav-bg: #080E1A;
 }
 
-body {
-  font-family: 'Inter', system-ui, -apple-system, sans-serif;
+body.dark-theme, body:not(.light-theme) {
+  --bg-main: #060A13;
+  --bg-card: rgba(11, 19, 34, 0.85);
+  --bg-subcard: rgba(5, 9, 20, 0.7);
+  --border-card: rgba(28, 45, 75, 0.7);
+  --text-primary: #F8FAFC;
+  --text-secondary: #94A3B8;
+  --text-muted: #64748B;
+  --header-bg: linear-gradient(to right, #5C0C0E, #8B181B, #450A0B);
+  --ribbon-bg: #040710;
+  --nav-bg: #080E1A;
   background-color: var(--bg-main);
+  color: var(--text-primary);
   background-image: 
     radial-gradient(at 0% 0%, rgba(139, 24, 27, 0.15) 0px, transparent 50%),
     radial-gradient(at 100% 0%, rgba(6, 182, 212, 0.08) 0px, transparent 50%),
     radial-gradient(at 50% 100%, rgba(212, 175, 55, 0.05) 0px, transparent 50%);
+}
+
+/* Light Theme Engine */
+body.light-theme {
+  --bg-main: #F1F5F9;
+  --bg-card: #FFFFFF;
+  --bg-subcard: #F8FAFC;
+  --border-card: #CBD5E1;
+  --text-primary: #0F172A;
+  --text-secondary: #334155;
+  --text-muted: #64748B;
+  --header-bg: linear-gradient(to right, #6E0F12, #8B181B, #520B0D);
+  --ribbon-bg: #E2E8F0;
+  --nav-bg: #FFFFFF;
+  background-color: var(--bg-main);
+  color: var(--text-primary);
+  background-image: 
+    radial-gradient(at 0% 0%, rgba(139, 24, 27, 0.06) 0px, transparent 50%),
+    radial-gradient(at 100% 0%, rgba(6, 182, 212, 0.05) 0px, transparent 50%),
+    radial-gradient(at 50% 100%, rgba(212, 175, 55, 0.04) 0px, transparent 50%);
+}
+
+body {
+  font-family: 'Inter', system-ui, -apple-system, sans-serif;
   background-attachment: fixed;
-  color: #F8FAFC;
   overflow-x: hidden;
+  transition: background-color 0.3s ease, color 0.3s ease;
 }
 
 .font-outfit { font-family: 'Outfit', sans-serif; }
 .font-mono { font-family: 'JetBrains Mono', monospace; }
 
 /* Custom Scrollbars */
-::-webkit-scrollbar { width: 5px; height: 5px; }
-::-webkit-scrollbar-track { background: #070D18; }
-::-webkit-scrollbar-thumb { background: #1C2D4A; border-radius: 3px; }
-::-webkit-scrollbar-thumb:hover { background: #2F4B7C; }
+::-webkit-scrollbar { width: 6px; height: 6px; }
+::-webkit-scrollbar-track { background: var(--ribbon-bg); }
+::-webkit-scrollbar-thumb { background: #334155; border-radius: 4px; }
+::-webkit-scrollbar-thumb:hover { background: #475569; }
 
-/* Premium Glassmorphic Cards */
+/* Premium Glassmorphic / Solid Cards */
 .glass-panel {
-  background: rgba(11, 19, 34, 0.75);
+  background: var(--bg-card);
   backdrop-filter: blur(14px);
   -webkit-backdrop-filter: blur(14px);
-  border: 1px solid rgba(28, 45, 75, 0.7);
-  box-shadow: 0 10px 30px -5px rgba(0, 0, 0, 0.5), inset 0 1px 0 rgba(255, 255, 255, 0.06);
+  border: 1px solid var(--border-card);
+  box-shadow: 0 8px 24px -4px rgba(0, 0, 0, 0.35), inset 0 1px 0 rgba(255, 255, 255, 0.05);
   transition: all 0.25s cubic-bezier(0.4, 0, 0.2, 1);
 }
 
+body.light-theme .glass-panel {
+  box-shadow: 0 4px 16px -2px rgba(15, 23, 42, 0.08), 0 1px 3px rgba(15, 23, 42, 0.04);
+}
+
 .glass-panel:hover {
-  border-color: rgba(45, 72, 118, 0.85);
+  border-color: rgba(139, 24, 27, 0.4);
 }
 
 .glass-panel-glow-red {
-  box-shadow: 0 0 30px -5px rgba(239, 68, 68, 0.35), inset 0 0 15px rgba(239, 68, 68, 0.08);
+  box-shadow: 0 0 25px -4px rgba(239, 68, 68, 0.35), inset 0 0 12px rgba(239, 68, 68, 0.08);
 }
 
 .glass-panel-glow-gold {
-  box-shadow: 0 0 30px -5px rgba(212, 175, 55, 0.3), inset 0 0 15px rgba(212, 175, 55, 0.06);
+  box-shadow: 0 0 25px -4px rgba(212, 175, 55, 0.3), inset 0 0 12px rgba(212, 175, 55, 0.06);
 }
 
 .glass-panel-glow-cyan {
-  box-shadow: 0 0 30px -5px rgba(6, 182, 212, 0.25), inset 0 0 15px rgba(6, 182, 212, 0.05);
+  box-shadow: 0 0 25px -4px rgba(6, 182, 212, 0.25), inset 0 0 12px rgba(6, 182, 212, 0.05);
 }
 
 /* Tabs Styling */
 .ongc-tab-active {
   background: linear-gradient(135deg, #8B181B 0%, #B91C1C 100%);
-  color: #FFFFFF;
+  color: #FFFFFF !important;
   border-bottom: 2px solid #D4AF37;
-  box-shadow: 0 4px 15px rgba(185, 28, 28, 0.45);
+  box-shadow: 0 4px 12px rgba(185, 28, 28, 0.4);
 }
 
 .ongc-tab-inactive {
-  background: rgba(11, 19, 34, 0.6);
-  color: #94A3B8;
-  border: 1px solid rgba(28, 45, 75, 0.5);
+  background: var(--bg-card);
+  color: var(--text-secondary);
+  border: 1px solid var(--border-card);
 }
 
 .ongc-tab-inactive:hover {
-  background: rgba(18, 31, 53, 0.9);
-  color: #F8FAFC;
-  border-color: #2D4775;
+  background: rgba(139, 24, 27, 0.15);
+  color: var(--text-primary);
+  border-color: #8B181B;
+}
+
+body.light-theme .ongc-tab-inactive {
+  background: #F8FAFC;
+  color: #475569;
+  border: 1px solid #E2E8F0;
+}
+
+body.light-theme .ongc-tab-inactive:hover {
+  background: #FEE2E2;
+  color: #8B181B;
+  border-color: #FCA5A5;
+}
+
+/* Light theme overrides for internal sub-containers & inputs */
+body.light-theme .bg-black\/50,
+body.light-theme .bg-black\/40,
+body.light-theme .bg-black\/60,
+body.light-theme .bg-black\/70,
+body.light-theme .bg-black\/80,
+body.light-theme .bg-\[\#050914\],
+body.light-theme .bg-\[\#040710\],
+body.light-theme .bg-dark-800,
+body.light-theme .bg-dark-900 {
+  background-color: #F8FAFC !important;
+  border-color: #E2E8F0 !important;
+  color: #0F172A !important;
+}
+
+body.light-theme .text-slate-100,
+body.light-theme .text-slate-200,
+body.light-theme .text-white {
+  color: #0F172A !important;
+}
+
+body.light-theme .text-slate-300,
+body.light-theme .text-slate-400 {
+  color: #334155 !important;
+}
+
+body.light-theme .text-slate-500 {
+  color: #64748B !important;
+}
+
+body.light-theme input,
+body.light-theme select {
+  background-color: #FFFFFF !important;
+  color: #0F172A !important;
+  border-color: #CBD5E1 !important;
+}
+
+body.light-theme .border-ongc-border,
+body.light-theme .border-ongc-border\/60,
+body.light-theme .border-ongc-border\/40 {
+  border-color: #E2E8F0 !important;
+}
+
+body.light-theme nav {
+  background-color: #FFFFFF !important;
+  border-color: #E2E8F0 !important;
+}
+
+body.light-theme footer {
+  background-color: #F1F5F9 !important;
+  border-color: #E2E8F0 !important;
 }
 
 /* Live Pulse Marker for Target Rig */
@@ -104,9 +216,13 @@ body {
   animation: pulse-ring-glow 2s cubic-bezier(0.215, 0.61, 0.355, 1) infinite;
 }
 
-/* Leaflet Dark Theme */
+/* Leaflet Container Styling */
 .leaflet-container {
   background-color: #040710 !important;
+}
+
+body.light-theme .leaflet-container {
+  background-color: #E2E8F0 !important;
 }
 
 .leaflet-popup-content-wrapper {
@@ -117,14 +233,68 @@ body {
   box-shadow: 0 12px 30px rgba(0, 0, 0, 0.85) !important;
 }
 
+body.light-theme .leaflet-popup-content-wrapper {
+  background: #FFFFFF !important;
+  color: #0F172A !important;
+  border: 1px solid #CBD5E1 !important;
+  box-shadow: 0 8px 24px rgba(15, 23, 42, 0.15) !important;
+}
+
 .leaflet-popup-tip {
   background: #0B1322 !important;
+}
+
+body.light-theme .leaflet-popup-tip {
+  background: #FFFFFF !important;
+}
+
+/* SweetAlert2 ONGC Enterprise Dark/Light Styling Overrides */
+.swal2-popup {
+  border-radius: 16px !important;
+  font-family: 'Inter', system-ui, sans-serif !important;
+  border: 1px solid var(--border-card) !important;
+  box-shadow: 0 20px 40px -8px rgba(0, 0, 0, 0.6) !important;
+}
+
+.swal2-popup.dark-swal {
+  background: #0B1322 !important;
+  color: #F8FAFC !important;
+  border-color: rgba(212, 175, 55, 0.4) !important;
+}
+
+.swal2-popup.light-swal {
+  background: #FFFFFF !important;
+  color: #0F172A !important;
+  border-color: #CBD5E1 !important;
+}
+
+.swal2-title {
+  font-family: 'Outfit', sans-serif !important;
+  font-weight: 800 !important;
+}
+
+.swal2-confirm {
+  background: linear-gradient(135deg, #8B181B 0%, #B91C1C 100%) !important;
+  border-radius: 8px !important;
+  font-weight: 700 !important;
+  font-size: 13px !important;
+  box-shadow: 0 4px 12px rgba(185, 28, 28, 0.35) !important;
+}
+
+.swal2-confirm:hover {
+  background: linear-gradient(135deg, #A31D24 0%, #DC2626 100%) !important;
+}
+
+.swal2-cancel {
+  border-radius: 8px !important;
+  font-weight: 600 !important;
+  font-size: 13px !important;
 }
 
 /* Print Styling */
 @media print {
   body { background: #FFFFFF !important; color: #000000 !important; }
-  header, nav, footer, button, #proactive-alert-banner { display: none !important; }
+  header, nav, footer, button, #proactive-alert-banner, .swal2-container { display: none !important; }
   #view-reports { display: block !important; }
   #report-sheet-container { background: #FFFFFF !important; color: #000000 !important; border: 1px solid #CCC !important; }
 }

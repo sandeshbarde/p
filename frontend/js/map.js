@@ -1,6 +1,7 @@
-// Geospatial Store & Interactive Well Map Engine with Live GPS Geolocation
+// Geospatial Store & Interactive Well Map Engine with Live GPS Geolocation & Multi-Theme
 
 let wellMap = null;
+let currentTileLayer = null;
 let radiusCircle = null;
 let wellMarkers = {};
 let userLiveMarker = null;
@@ -19,8 +20,13 @@ function initWellMap(wellsData) {
     attributionControl: false
   }).setView([targetWell.latitude, targetWell.longitude], 12);
 
-  // CartoDB DarkMatter Tiles
-  L.tileLayer('https://{s}.basemaps.cartocdn.com/dark_all/{z}/{x}/{y}{r}.png', {
+  // Set Tile Layer based on active theme
+  const isLight = document.body.classList.contains('light-theme');
+  const tileUrl = isLight 
+    ? 'https://{s}.basemaps.cartocdn.com/light_all/{z}/{x}/{y}{r}.png'
+    : 'https://{s}.basemaps.cartocdn.com/dark_all/{z}/{x}/{y}{r}.png';
+
+  currentTileLayer = L.tileLayer(tileUrl, {
     maxZoom: 18,
     subdomains: 'abcd'
   }).addTo(wellMap);
@@ -51,7 +57,7 @@ function initWellMap(wellsData) {
   activeMarker.bindPopup(`
     <div style="padding: 6px; font-family: sans-serif;">
       <div style="color: #38bdf8; font-weight: bold; font-size: 13px;">${targetWell.name} (ACTIVE RIG)</div>
-      <div style="color: #94a3b8; font-size: 11px; margin-top: 2px;">Rig: ${targetWell.rig}</div>
+      <div style="color: #64748b; font-size: 11px; margin-top: 2px;">Rig: ${targetWell.rig}</div>
       <div style="color: #f59e0b; font-weight: 600; font-size: 11px; margin-top: 4px;">Depth: ${targetWell.current_depth_m}m MD (${targetWell.current_formation})</div>
       <div style="font-size: 11px; color: #10b981; margin-top: 2px;">Status: ${targetWell.status}</div>
     </div>
@@ -77,8 +83,8 @@ function initWellMap(wellsData) {
     const marker = L.marker([w.latitude, w.longitude], { icon: offsetIcon }).addTo(wellMap);
     marker.bindPopup(`
       <div style="padding: 6px; font-family: sans-serif;">
-        <div style="color: #ffffff; font-weight: bold; font-size: 12px;">${w.name}</div>
-        <div style="color: #94a3b8; font-size: 11px;">Distance: ${w.distance_km} km | TD: ${w.current_depth_m}m</div>
+        <div style="font-weight: bold; font-size: 12px;">${w.name}</div>
+        <div style="color: #64748b; font-size: 11px;">Distance: ${w.distance_km} km | TD: ${w.current_depth_m}m</div>
         <div style="color: #f87171; font-weight: 600; font-size: 11px; margin-top: 4px;">⚠️ Hazard: ${w.key_hazard || 'None recorded'}</div>
       </div>
     `);
@@ -107,6 +113,24 @@ function initWellMap(wellsData) {
   }
 }
 
+// Map theme switcher
+function updateMapTheme(theme) {
+  if (!wellMap) return;
+  const tileUrl = theme === 'light'
+    ? 'https://{s}.basemaps.cartocdn.com/light_all/{z}/{x}/{y}{r}.png'
+    : 'https://{s}.basemaps.cartocdn.com/dark_all/{z}/{x}/{y}{r}.png';
+
+  if (currentTileLayer) {
+    wellMap.removeLayer(currentTileLayer);
+  }
+
+  currentTileLayer = L.tileLayer(tileUrl, {
+    maxZoom: 18,
+    subdomains: 'abcd'
+  }).addTo(wellMap);
+}
+window.updateMapTheme = updateMapTheme;
+
 function selectOffsetWell(wellId) {
   if (wellMarkers[wellId]) {
     wellMarkers[wellId].openPopup();
@@ -121,12 +145,21 @@ function centerOnActiveRig() {
   }
 }
 
-// --- Live GPS Geolocation API Implementation ---
+// --- Live GPS Geolocation API Implementation with SweetAlert ---
 function locateUserLiveLocation() {
+  const isLight = document.body.classList.contains('light-theme');
   const statusEl = document.getElementById('geo-status-text');
+
   if (!navigator.geolocation) {
-    if (statusEl) statusEl.innerText = "Geolocation not supported on this device";
-    alert("Geolocation is not supported by your browser.");
+    if (statusEl) statusEl.innerText = "Geolocation not supported";
+    if (typeof Swal !== 'undefined') {
+      Swal.fire({
+        icon: 'error',
+        title: 'Geolocation Unsupported',
+        text: typeof t === 'function' ? t('alert_geo_denied') : 'Geolocation is not supported by your browser.',
+        customClass: { popup: isLight ? 'light-swal' : 'dark-swal' }
+      });
+    }
     return;
   }
 
@@ -135,14 +168,31 @@ function locateUserLiveLocation() {
     statusEl.className = "text-[10px] text-amber-300 font-mono animate-pulse";
   }
 
+  // SweetAlert Loading Toast
+  if (typeof Swal !== 'undefined') {
+    const Toast = Swal.mixin({
+      toast: true,
+      position: 'top-end',
+      showConfirmButton: false,
+      timer: 3000,
+      timerProgressBar: true,
+      background: isLight ? '#ffffff' : '#0B1322',
+      color: isLight ? '#0f172a' : '#f8fafc'
+    });
+    Toast.fire({
+      icon: 'info',
+      title: '🛰️ Connecting to GPS Satellites...'
+    });
+  }
+
   navigator.geolocation.getCurrentPosition(
     (position) => {
       const lat = position.coords.latitude;
       const lng = position.coords.longitude;
       const accuracy = position.coords.accuracy;
 
-      if (userLiveMarker) wellMap.removeLayer(userLiveMarker);
-      if (userLiveAccuracyCircle) wellMap.removeLayer(userLiveAccuracyCircle);
+      if (userLiveMarker && wellMap) wellMap.removeLayer(userLiveMarker);
+      if (userLiveAccuracyCircle && wellMap) wellMap.removeLayer(userLiveAccuracyCircle);
 
       // Create live user marker
       const userIcon = L.divIcon({
@@ -155,32 +205,55 @@ function locateUserLiveLocation() {
         iconAnchor: [10, 10]
       });
 
-      userLiveMarker = L.marker([lat, lng], { icon: userIcon }).addTo(wellMap);
-      userLiveAccuracyCircle = L.circle([lat, lng], {
-        radius: accuracy,
-        color: '#10b981',
-        fillColor: '#10b981',
-        fillOpacity: 0.15,
-        weight: 1
-      }).addTo(wellMap);
+      if (wellMap) {
+        userLiveMarker = L.marker([lat, lng], { icon: userIcon }).addTo(wellMap);
+        userLiveAccuracyCircle = L.circle([lat, lng], {
+          radius: accuracy,
+          color: '#10b981',
+          fillColor: '#10b981',
+          fillOpacity: 0.15,
+          weight: 1
+        }).addTo(wellMap);
 
-      // Calculate distance to active rig
+        // Calculate distance to active rig
+        const dKm = calculateDistanceKm(lat, lng, targetWellData.latitude, targetWellData.longitude);
+
+        userLiveMarker.bindPopup(`
+          <div style="padding: 6px; font-family: sans-serif;">
+            <div style="color: #10b981; font-weight: bold; font-size: 13px;">📍 YOUR LIVE LOCATION</div>
+            <div style="color: #64748b; font-size: 11px; margin-top: 2px;">Coordinates: ${lat.toFixed(4)}°N, ${lng.toFixed(4)}°E</div>
+            <div style="color: #f59e0b; font-weight: bold; font-size: 11px; margin-top: 4px;">Distance to ONGC Active Rig: ${dKm.toFixed(1)} km</div>
+            <div style="color: #38bdf8; font-size: 10px; margin-top: 2px;">GPS Accuracy: ±${Math.round(accuracy)}m</div>
+          </div>
+        `).openPopup();
+
+        wellMap.setView([lat, lng], 13);
+      }
+
       const dKm = calculateDistanceKm(lat, lng, targetWellData.latitude, targetWellData.longitude);
-
-      userLiveMarker.bindPopup(`
-        <div style="padding: 6px; font-family: sans-serif;">
-          <div style="color: #10b981; font-weight: bold; font-size: 13px;">📍 YOUR LIVE LOCATION</div>
-          <div style="color: #94a3b8; font-size: 11px; margin-top: 2px;">Coordinates: ${lat.toFixed(4)}°N, ${lng.toFixed(4)}°E</div>
-          <div style="color: #f59e0b; font-weight: bold; font-size: 11px; margin-top: 4px;">Distance to ONGC Active Rig: ${dKm.toFixed(1)} km</div>
-          <div style="color: #38bdf8; font-size: 10px; margin-top: 2px;">GPS Accuracy: ±${Math.round(accuracy)}m</div>
-        </div>
-      `).openPopup();
-
-      wellMap.setView([lat, lng], 13);
 
       if (statusEl) {
         statusEl.innerText = `📍 Live GPS: ${lat.toFixed(3)}°N, ${lng.toFixed(3)}°E (${dKm.toFixed(0)}km from Rig)`;
         statusEl.className = "text-[10px] text-emerald-400 font-mono font-bold";
+      }
+
+      if (typeof Swal !== 'undefined') {
+        Swal.fire({
+          title: '📍 GPS Location Locked',
+          html: `
+            <div style="text-align: left; font-size: 13px;">
+              <p>GPS Position successfully resolved and synced with ONGC GIS radar:</p>
+              <ul style="margin-top: 8px; list-style: disc; padding-left: 18px; line-height: 1.6;">
+                <li><strong>Coordinates:</strong> ${lat.toFixed(4)}° N, ${lng.toFixed(4)}° E</li>
+                <li><strong>Distance to Active Rig:</strong> <span style="color: #06B6D4; font-weight: bold;">${dKm.toFixed(1)} km</span></li>
+                <li><strong>Satellite Accuracy:</strong> ±${Math.round(accuracy)} meters</li>
+              </ul>
+            </div>
+          `,
+          icon: 'success',
+          confirmButtonText: 'View on Radar',
+          customClass: { popup: isLight ? 'light-swal' : 'dark-swal' }
+        });
       }
     },
     (err) => {
@@ -189,7 +262,14 @@ function locateUserLiveLocation() {
         statusEl.innerText = "GPS Access Denied / Defaulting to KG Basin";
         statusEl.className = "text-[10px] text-red-400 font-mono";
       }
-      alert("Unable to retrieve location. Please allow browser location access.");
+      if (typeof Swal !== 'undefined') {
+        Swal.fire({
+          icon: 'warning',
+          title: 'GPS Access Notice',
+          text: typeof t === 'function' ? t('alert_geo_denied') : 'Unable to retrieve location. Please allow browser location access.',
+          customClass: { popup: isLight ? 'light-swal' : 'dark-swal' }
+        });
+      }
     },
     { enableHighAccuracy: true, timeout: 10000, maximumAge: 0 }
   );

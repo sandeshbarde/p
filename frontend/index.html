@@ -14,6 +14,8 @@
   <!-- Leaflet.js for Geospatial Well Map -->
   <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" />
   <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+  <!-- SweetAlert2 Modern Alert Notification System -->
+  <script src="https://cdn.jsdelivr.net/npm/sweetalert2@11"></script>
   <!-- Custom Stylesheet -->
   <link rel="stylesheet" href="/static/css/styles.css">
   
@@ -39,21 +41,21 @@
     }
   </script>
 </head>
-<body class="bg-[#060A13] text-slate-100 min-h-screen flex flex-col font-sans selection:bg-red-600 selection:text-white">
+<body class="bg-[#060A13] text-slate-100 min-h-screen flex flex-col font-sans selection:bg-red-600 selection:text-white dark-theme">
 
   <!-- ==================== 1. TOP NATIONAL PSU RIBBON ==================== -->
   <div class="bg-gradient-to-r from-[#FF9933] via-white to-[#138808] h-1 w-full"></div>
   <div class="bg-[#040710] border-b border-ongc-border/60 px-3 py-1 flex items-center justify-between text-[11px] text-slate-400">
     <div class="flex items-center space-x-2">
-      <span class="font-medium text-slate-300">भारत सरकार | Govt. of India</span>
+      <span class="font-medium text-slate-300" data-i18n="govt_title">भारत सरकार | Govt. of India</span>
       <span class="text-slate-600">&bull;</span>
-      <span class="text-amber-400 font-semibold font-mono">ONGC Maharatna Enterprise</span>
+      <span class="text-amber-400 font-semibold font-mono" data-i18n="ongc_title">ONGC Maharatna Enterprise</span>
     </div>
     <div class="flex items-center space-x-2 text-[10px]">
       <button onclick="toggleSIHModal()" class="bg-gradient-to-r from-amber-500/20 to-red-500/20 hover:from-amber-500/30 hover:to-red-500/30 text-amber-300 px-2 py-0.5 rounded border border-amber-500/40 font-bold font-mono transition flex items-center gap-1">
-        🏆 SIH 2026 Solution Brief <i data-lucide="info" class="w-3 h-3"></i>
+        <span data-i18n="sih_badge">🏆 SIH 2026 Solution Brief</span> <i data-lucide="info" class="w-3 h-3"></i>
       </button>
-      <span class="text-slate-400 hidden sm:inline">v2.4 Smart RTOC</span>
+      <span class="text-slate-400 hidden sm:inline" data-i18n="rtoc_version">v2.4 Smart RTOC</span>
     </div>
   </div>
 
@@ -74,26 +76,39 @@
           <div class="flex items-center space-x-1.5">
             <h1 class="font-outfit font-black text-sm sm:text-base text-white tracking-tight flex items-center gap-1.5">
               eRTMAC-NWIS
-              <span class="text-[9.5px] px-1.5 py-0.5 rounded bg-black/40 text-amber-300 border border-amber-400/40 font-mono font-medium hidden sm:inline">
+              <span class="text-[9.5px] px-1.5 py-0.5 rounded bg-black/40 text-amber-300 border border-amber-400/40 font-mono font-medium hidden sm:inline" data-i18n="nearby_wells_ai">
                 Nearby Wells AI
               </span>
             </h1>
             <span class="inline-flex items-center px-1.5 py-0.5 rounded-full text-[9.5px] font-bold bg-emerald-950/80 text-emerald-400 border border-emerald-500/40 animate-pulse font-mono">
-              <span class="w-1.5 h-1.5 rounded-full bg-emerald-400 mr-1"></span> LIVE 10Hz
+              <span class="w-1.5 h-1.5 rounded-full bg-emerald-400 mr-1"></span> <span data-i18n="live_stream">LIVE 10Hz</span>
             </span>
           </div>
-          <p class="text-[10px] text-amber-100/75 hidden md:block">
+          <p class="text-[10px] text-amber-100/75 hidden md:block" data-i18n="tagline">
             Oil and Natural Gas Corporation Ltd. | KG Deepwater Offshore Asset
           </p>
         </div>
       </div>
 
-      <!-- Live GPS & Controls -->
-      <div class="flex items-center space-x-2">
+      <!-- Live GPS, Theme, Language & Operational Controls -->
+      <div class="flex flex-wrap items-center gap-1.5 sm:gap-2">
+        
+        <!-- Language Switcher (EN / हिन्दी) -->
+        <button id="btn-lang-toggle" onclick="toggleLanguage()" title="Change Language (English / हिन्दी)" class="flex items-center space-x-1 px-2.5 py-1.5 bg-black/40 hover:bg-black/70 text-amber-300 hover:text-white rounded-lg text-[11px] font-bold border border-amber-500/40 shadow transition">
+          <i data-lucide="globe" class="w-3.5 h-3.5 text-amber-400"></i>
+          <span id="lang-toggle-text">🇬🇧 EN</span>
+        </button>
+
+        <!-- Theme Switcher (Dark / Light) -->
+        <button id="btn-theme-toggle" onclick="toggleTheme()" title="Toggle Dark/Light Mode" class="flex items-center space-x-1 px-2.5 py-1.5 bg-black/40 hover:bg-black/70 text-amber-300 hover:text-white rounded-lg text-[11px] font-bold border border-amber-500/40 shadow transition">
+          <i data-lucide="moon" id="theme-icon" class="w-3.5 h-3.5 text-amber-400"></i>
+          <span id="theme-toggle-text" class="hidden sm:inline" data-i18n="theme_dark">Dark</span>
+        </button>
+
         <!-- Live GPS Button -->
         <button onclick="locateUserLiveLocation()" class="flex items-center space-x-1 px-2.5 py-1.5 bg-emerald-600 hover:bg-emerald-500 text-white rounded-lg text-[11px] font-bold shadow transition animate-bounce">
           <i data-lucide="navigation" class="w-3.5 h-3.5"></i>
-          <span>📍 My Live Location</span>
+          <span data-i18n="my_location">📍 My Live Location</span>
         </button>
 
         <!-- Scenario Switcher -->
@@ -113,9 +128,9 @@
         </button>
 
         <!-- Quick Shift Report -->
-        <button onclick="switchTab('reports'); generateReport();" class="flex items-center space-x-1 px-2.5 py-1 bg-gradient-to-r from-amber-500 to-amber-600 hover:from-amber-400 hover:to-amber-500 text-black rounded-lg text-[10.5px] font-bold shadow transition">
-          <i data-lucide="file-text" class="w-3 h-3"></i>
-          <span>Advisory</span>
+        <button onclick="switchTab('reports'); generateReport();" class="flex items-center space-x-1 px-2.5 py-1.5 bg-gradient-to-r from-amber-500 to-amber-600 hover:from-amber-400 hover:to-amber-500 text-black rounded-lg text-[10.5px] font-bold shadow transition">
+          <i data-lucide="file-text" class="w-3.5 h-3.5"></i>
+          <span data-i18n="advisory_btn">Advisory</span>
         </button>
       </div>
 
@@ -127,31 +142,31 @@
     <div class="flex items-center space-x-1">
       <button onclick="switchTab('dashboard')" id="tab-btn-dashboard" class="ongc-tab-active px-3 py-1.5 rounded-lg text-xs font-bold flex items-center space-x-1.5 transition">
         <i data-lucide="compass" class="w-4 h-4 text-amber-300"></i>
-        <span>1. Live Cockpit</span>
+        <span data-i18n="tab_cockpit">1. Live Cockpit</span>
       </button>
       <button onclick="switchTab('mapview')" id="tab-btn-mapview" class="ongc-tab-inactive px-3 py-1.5 rounded-lg text-xs font-bold flex items-center space-x-1.5 transition">
         <i data-lucide="map-pin" class="w-4 h-4 text-emerald-400"></i>
-        <span>2. Live Map & GPS</span>
+        <span data-i18n="tab_map">2. Live Map & GPS</span>
       </button>
       <button onclick="switchTab('rag')" id="tab-btn-rag" class="ongc-tab-inactive px-3 py-1.5 rounded-lg text-xs font-bold flex items-center space-x-1.5 transition">
         <i data-lucide="sparkles" class="w-4 h-4 text-amber-400"></i>
-        <span>3. Gemini AI Chat</span>
+        <span data-i18n="tab_gemini">3. Gemini AI Chat</span>
       </button>
       <button onclick="switchTab('correlation')" id="tab-btn-correlation" class="ongc-tab-inactive px-3 py-1.5 rounded-lg text-xs font-bold flex items-center space-x-1.5 transition">
         <i data-lucide="git-merge" class="w-4 h-4 text-cyan-400"></i>
-        <span>4. Offset Geology Logs</span>
+        <span data-i18n="tab_offset">4. Offset Geology Logs</span>
       </button>
       <button onclick="switchTab('timeline')" id="tab-btn-timeline" class="ongc-tab-inactive px-3 py-1.5 rounded-lg text-xs font-bold flex items-center space-x-1.5 transition">
         <i data-lucide="history" class="w-4 h-4 text-red-400"></i>
-        <span>5. Past Incidents</span>
+        <span data-i18n="tab_incidents">5. Past Incidents</span>
       </button>
       <button onclick="switchTab('ingestion')" id="tab-btn-ingestion" class="ongc-tab-inactive px-3 py-1.5 rounded-lg text-xs font-bold flex items-center space-x-1.5 transition">
         <i data-lucide="file-up" class="w-4 h-4"></i>
-        <span>6. Upload WCR/DDR</span>
+        <span data-i18n="tab_ingest">6. Upload WCR/DDR</span>
       </button>
       <button onclick="switchTab('reports')" id="tab-btn-reports" class="ongc-tab-inactive px-3 py-1.5 rounded-lg text-xs font-bold flex items-center space-x-1.5 transition">
         <i data-lucide="file-check" class="w-4 h-4"></i>
-        <span>7. Shift Handover</span>
+        <span data-i18n="tab_reports">7. Shift Handover</span>
       </button>
     </div>
 
@@ -173,68 +188,68 @@
         <!-- CARD 1: Current Drilling Status -->
         <div class="glass-panel rounded-xl p-3.5 border-l-4 border-cyan-400 shadow-lg flex flex-col justify-between">
           <div class="flex items-center justify-between mb-1">
-            <span class="text-[11px] font-bold uppercase tracking-wider text-cyan-300 font-outfit flex items-center gap-1.5">
+            <span class="text-[11px] font-bold uppercase tracking-wider text-cyan-300 font-outfit flex items-center gap-1.5" data-i18n="card1_title">
               <i data-lucide="compass" class="w-4 h-4"></i> 1. Current Drill Bit Position
             </span>
-            <span class="px-2 py-0.5 rounded-full text-[10px] font-bold bg-emerald-950 text-emerald-400 border border-emerald-700 font-mono">
+            <span class="px-2 py-0.5 rounded-full text-[10px] font-bold bg-emerald-950 text-emerald-400 border border-emerald-700 font-mono" data-i18n="card1_status">
               DRILLING ACTIVE
             </span>
           </div>
           <div class="my-1">
-            <div class="text-2xl sm:text-3xl font-black font-mono text-white" id="header-depth">3,182.0 m</div>
-            <div class="text-xs text-amber-300 font-medium mt-0.5" id="header-formation">Horizon: Krishna Sand-B (Lower)</div>
+            <div class="text-2xl sm:text-3xl font-black font-mono" id="header-depth">3,182.0 m</div>
+            <div class="text-xs text-amber-400 font-medium mt-0.5" id="header-formation">Horizon: Krishna Sand-B (Lower)</div>
           </div>
-          <div class="pt-2 border-t border-ongc-border text-[11px] text-slate-300 flex justify-between">
-            <span>Rig: <strong>Deepwater Valiant</strong></span>
-            <span class="text-cyan-300 font-mono">ROP: 22.4 m/hr</span>
+          <div class="pt-2 border-t border-ongc-border text-[11px] flex justify-between">
+            <span><span data-i18n="card1_rig">Rig:</span> <strong>Deepwater Valiant</strong></span>
+            <span class="text-cyan-400 font-mono"><span data-i18n="card1_rop">ROP:</span> 22.4 m/hr</span>
           </div>
         </div>
 
         <!-- CARD 2: Danger Ahead -->
         <div class="glass-panel rounded-xl p-3.5 border-l-4 border-red-500 shadow-lg flex flex-col justify-between glass-panel-glow-red">
           <div class="flex items-center justify-between mb-1">
-            <span class="text-[11px] font-bold uppercase tracking-wider text-red-400 font-outfit flex items-center gap-1.5">
+            <span class="text-[11px] font-bold uppercase tracking-wider text-red-400 font-outfit flex items-center gap-1.5" data-i18n="card2_title">
               <i data-lucide="alert-octagon" class="w-4 h-4"></i> 2. Hazard Predicted Ahead
             </span>
-            <span id="risk-badge" class="px-2 py-0.5 rounded-full text-[10px] font-black bg-red-950 text-red-300 border border-red-800 font-mono">
+            <span id="risk-badge" class="px-2 py-0.5 rounded-full text-[10px] font-black bg-red-950 text-red-300 border border-red-800 font-mono" data-i18n="card2_badge">
               HIGH RISK (0.82)
             </span>
           </div>
           <div class="my-1">
-            <div class="text-base sm:text-lg font-black text-red-200" id="alert-title">
+            <div class="text-base sm:text-lg font-black text-red-400" id="alert-title" data-i18n="card2_alert_title">
               Severe Mud Loss Horizon (3,180m - 3,250m)
             </div>
-            <p class="text-[11px] text-slate-300 mt-0.5 leading-relaxed">
-              Offset Well <strong class="text-amber-300">ONGC-KG-07-ALOK</strong> lost <strong>65 bbl/hr</strong> at this exact depth!
+            <p class="text-[11px] mt-0.5 leading-relaxed" data-i18n="card2_alert_desc">
+              Offset Well <strong class="text-amber-400">ONGC-KG-07-ALOK</strong> lost <strong>65 bbl/hr</strong> at this exact depth!
             </p>
           </div>
-          <div class="pt-2 border-t border-ongc-border text-[11px] text-red-300 flex justify-between font-mono">
-            <span>ECD (11.58 ppg) > Frac Limit</span>
-            <span class="font-bold">Loss Prob: 82%</span>
+          <div class="pt-2 border-t border-ongc-border text-[11px] text-red-400 flex justify-between font-mono">
+            <span data-i18n="card2_ecd">ECD (11.58 ppg) > Frac Limit</span>
+            <span class="font-bold" data-i18n="card2_prob">Loss Prob: 82%</span>
           </div>
         </div>
 
         <!-- CARD 3: Action Required -->
         <div class="glass-panel rounded-xl p-3.5 border-l-4 border-amber-400 shadow-lg flex flex-col justify-between">
           <div class="flex items-center justify-between mb-1">
-            <span class="text-[11px] font-bold uppercase tracking-wider text-amber-300 font-outfit flex items-center gap-1.5">
+            <span class="text-[11px] font-bold uppercase tracking-wider text-amber-400 font-outfit flex items-center gap-1.5" data-i18n="card3_title">
               <i data-lucide="shield-check" class="w-4 h-4"></i> 3. Immediate Action Required
             </span>
-            <span class="px-2 py-0.5 rounded-full text-[10px] font-bold bg-amber-950 text-amber-300 border border-amber-700">
+            <span class="px-2 py-0.5 rounded-full text-[10px] font-bold bg-amber-950 text-amber-300 border border-amber-700" data-i18n="card3_priority">
               PRIORITY 1
             </span>
           </div>
           <div class="my-1">
-            <div class="text-sm sm:text-base font-bold text-white">
+            <div class="text-sm sm:text-base font-bold text-amber-400" data-i18n="card3_action">
               Reduce Pump Flow to 620 gpm & Spot 40 bbl LCM Pill
             </div>
-            <p class="text-[11px] text-slate-300 mt-0.5">
+            <p class="text-[11px] mt-0.5" data-i18n="card3_action_desc">
               Keeps ECD below 11.1 ppg to avoid formation breakdown.
             </p>
           </div>
           <div class="pt-2 border-t border-ongc-border">
             <button onclick="executeMitigationProtocol()" class="w-full py-1.5 bg-gradient-to-r from-red-600 to-amber-600 hover:from-red-500 hover:to-amber-500 text-white rounded-lg font-bold text-xs shadow flex items-center justify-center gap-1.5">
-              <i data-lucide="send" class="w-3.5 h-3.5"></i> Dispatch Mitigation to Rig Floor
+              <i data-lucide="send" class="w-3.5 h-3.5"></i> <span data-i18n="btn_dispatch">Dispatch Mitigation to Rig Floor</span>
             </button>
           </div>
         </div>
@@ -249,13 +264,13 @@
           <div class="flex items-center justify-between mb-2">
             <div class="flex items-center space-x-2">
               <i data-lucide="map" class="w-4 h-4 text-amber-400"></i>
-              <h3 class="font-outfit font-bold text-xs text-white">Interactive Well GIS Map & Live GPS</h3>
+              <h3 class="font-outfit font-bold text-xs" data-i18n="map_title">Interactive Well GIS Map & Live GPS</h3>
             </div>
             <div class="flex items-center space-x-2">
               <button onclick="locateUserLiveLocation()" class="px-2 py-1 bg-emerald-600 hover:bg-emerald-500 text-white rounded text-[10.5px] font-bold flex items-center gap-1 shadow">
-                <i data-lucide="crosshair" class="w-3 h-3"></i> 📍 Find My GPS Location
+                <i data-lucide="crosshair" class="w-3 h-3"></i> <span data-i18n="btn_find_gps">📍 Find My GPS Location</span>
               </button>
-              <button onclick="centerOnActiveRig()" class="px-2 py-1 bg-dark-700 hover:bg-dark-600 text-slate-300 rounded text-[10.5px]">
+              <button onclick="centerOnActiveRig()" class="px-2 py-1 bg-black/40 hover:bg-black/60 rounded text-[10.5px] border border-ongc-border" data-i18n="btn_center_rig">
                 Center on Rig
               </button>
             </div>
@@ -267,13 +282,13 @@
 
           <div class="mt-2 flex flex-wrap items-center justify-between gap-2 text-[11px] text-slate-400">
             <div class="flex items-center space-x-2">
-              <span class="flex items-center gap-1"><span class="w-2 h-2 rounded-full bg-cyan-400"></span> Active Rig (Target-09)</span>
-              <span class="flex items-center gap-1"><span class="w-2 h-2 rounded-full bg-red-500"></span> Severe Loss Offset</span>
-              <span class="flex items-center gap-1"><span class="w-2 h-2 rounded-full bg-emerald-400"></span> 📍 You</span>
+              <span class="flex items-center gap-1"><span class="w-2 h-2 rounded-full bg-cyan-400"></span> <span data-i18n="legend_active_rig">Active Rig (Target-09)</span></span>
+              <span class="flex items-center gap-1"><span class="w-2 h-2 rounded-full bg-red-500"></span> <span data-i18n="legend_loss_offset">Severe Loss Offset</span></span>
+              <span class="flex items-center gap-1"><span class="w-2 h-2 rounded-full bg-emerald-400"></span> <span data-i18n="legend_you">📍 You</span></span>
             </div>
             <div class="flex items-center space-x-1">
-              <span>Radius:</span>
-              <input type="range" id="radius-slider" min="2" max="15" value="10" class="w-16 h-1 bg-dark-600 rounded cursor-pointer accent-amber-500">
+              <span data-i18n="radius_label">Radius:</span>
+              <input type="range" id="radius-slider" min="2" max="15" value="10" class="w-16 h-1 bg-slate-700 rounded cursor-pointer accent-amber-500">
               <span id="radius-val" class="font-mono text-amber-400 font-bold">10 km</span>
             </div>
           </div>
@@ -285,25 +300,25 @@
           <!-- Live Parameter HUD Gauges -->
           <div class="glass-panel rounded-xl p-3 shadow">
             <div class="flex items-center justify-between mb-2">
-              <h3 class="font-outfit font-bold text-xs text-white flex items-center gap-1.5">
+              <h3 class="font-outfit font-bold text-xs flex items-center gap-1.5" data-i18n="telemetry_title">
                 <i data-lucide="gauge" class="w-4 h-4 text-amber-400"></i> Live Rig Telemetry (10Hz)
               </h3>
-              <span class="font-mono text-amber-300 text-xs font-bold" id="rt-timestamp">--:--:--</span>
+              <span class="font-mono text-amber-400 text-xs font-bold" id="rt-timestamp">--:--:--</span>
             </div>
 
             <div class="grid grid-cols-3 gap-2 text-center mb-2.5">
               <div class="bg-black/50 p-2 rounded-lg border border-ongc-border">
-                <div class="text-[10px] text-slate-400 uppercase font-semibold">ROP</div>
+                <div class="text-[10px] text-slate-400 uppercase font-semibold" data-i18n="gauge_rop">ROP</div>
                 <div class="text-base font-bold font-mono text-cyan-400" id="gauge-rop">22.4</div>
                 <div class="text-[9px] text-slate-500">m/hr</div>
               </div>
               <div class="bg-black/50 p-2 rounded-lg border border-ongc-border">
-                <div class="text-[10px] text-slate-400 uppercase font-semibold">Pump Press (SPP)</div>
+                <div class="text-[10px] text-slate-400 uppercase font-semibold" data-i18n="gauge_spp">Pump Press (SPP)</div>
                 <div class="text-base font-bold font-mono text-amber-400" id="gauge-spp">3,120</div>
                 <div class="text-[9px] text-slate-500">psi</div>
               </div>
               <div class="bg-black/50 p-2 rounded-lg border border-ongc-border">
-                <div class="text-[10px] text-slate-400 uppercase font-semibold">Flow Out/In</div>
+                <div class="text-[10px] text-slate-400 uppercase font-semibold" data-i18n="gauge_flow">Flow Out/In</div>
                 <div class="text-base font-bold font-mono text-red-400" id="gauge-flow">685 / 720</div>
                 <div class="text-[9px] text-slate-500">gpm (-35)</div>
               </div>
@@ -320,10 +335,10 @@
           <!-- Actionable Checklist -->
           <div class="glass-panel rounded-xl p-3 shadow flex-1 flex flex-col justify-between">
             <div class="flex items-center justify-between mb-1.5">
-              <h3 class="font-outfit font-bold text-xs text-white flex items-center gap-1.5">
+              <h3 class="font-outfit font-bold text-xs flex items-center gap-1.5" data-i18n="proactive_steps">
                 <i data-lucide="check-square" class="w-4 h-4 text-emerald-400"></i> Proactive Mitigation Steps
               </h3>
-              <span class="text-[10px] text-amber-300 font-mono">Auto-Generated</span>
+              <span class="text-[10px] text-amber-400 font-mono" data-i18n="auto_generated">Auto-Generated</span>
             </div>
 
             <div class="space-y-1.5 overflow-y-auto max-h-40 pr-1" id="recommendation-list">
@@ -342,49 +357,49 @@
       <div class="glass-panel rounded-xl p-4 space-y-3">
         <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2 border-b border-ongc-border pb-2.5">
           <div>
-            <h2 class="text-base font-outfit font-black text-white flex items-center gap-2">
+            <h2 class="text-base font-outfit font-black flex items-center gap-2" data-i18n="map_view_heading">
               <i data-lucide="map-pin" class="w-5 h-5 text-emerald-400"></i>
               Live GPS Geolocation & Nearby Offset Wells Radar
             </h2>
-            <p class="text-xs text-slate-400">Real-time GPS positioning linking your current device coordinates with ONGC KG-DWN-98/2 and Mumbai High offshore rigs.</p>
+            <p class="text-xs text-slate-400" data-i18n="map_view_sub">Real-time GPS positioning linking your current device coordinates with ONGC KG-DWN-98/2 and Mumbai High offshore rigs.</p>
           </div>
           <button onclick="locateUserLiveLocation()" class="px-3.5 py-2 bg-emerald-600 hover:bg-emerald-500 text-white rounded-lg text-xs font-bold shadow flex items-center gap-1.5 animate-pulse">
-            <i data-lucide="navigation" class="w-4 h-4"></i> 📍 Locate My Live Location Now
+            <i data-lucide="navigation" class="w-4 h-4"></i> <span data-i18n="btn_locate_now">📍 Locate My Live Location Now</span>
           </button>
         </div>
 
         <div class="grid grid-cols-1 md:grid-cols-4 gap-2 text-xs">
           <div class="bg-black/50 p-2.5 rounded-lg border border-ongc-border">
-            <span class="text-slate-400 block text-[10px]">CURRENT TARGET RIG:</span>
-            <span class="font-bold text-cyan-300 font-mono">Deepwater Valiant (KG-09)</span>
+            <span class="text-slate-400 block text-[10px]" data-i18n="stat_target_rig">CURRENT TARGET RIG:</span>
+            <span class="font-bold text-cyan-400 font-mono">Deepwater Valiant (KG-09)</span>
           </div>
           <div class="bg-black/50 p-2.5 rounded-lg border border-ongc-border">
-            <span class="text-slate-400 block text-[10px]">RIG COORDINATES:</span>
-            <span class="font-mono text-white">16.2450° N, 82.3520° E</span>
+            <span class="text-slate-400 block text-[10px]" data-i18n="stat_rig_coords">RIG COORDINATES:</span>
+            <span class="font-mono">16.2450° N, 82.3520° E</span>
           </div>
           <div class="bg-black/50 p-2.5 rounded-lg border border-ongc-border">
-            <span class="text-slate-400 block text-[10px]">CLOSEST OFFSET WELL:</span>
+            <span class="text-slate-400 block text-[10px]" data-i18n="stat_closest_well">CLOSEST OFFSET WELL:</span>
             <span class="font-bold text-red-400 font-mono">ONGC-KG-07-ALOK (2.4 km)</span>
           </div>
           <div class="bg-black/50 p-2.5 rounded-lg border border-ongc-border">
-            <span class="text-slate-400 block text-[10px]">OFFSET HAZARD LEVEL:</span>
-            <span class="font-bold text-amber-300 font-mono">CRITICAL (Loss Horizon)</span>
+            <span class="text-slate-400 block text-[10px]" data-i18n="stat_hazard_level">OFFSET HAZARD LEVEL:</span>
+            <span class="font-bold text-amber-400 font-mono">CRITICAL (Loss Horizon)</span>
           </div>
         </div>
 
         <!-- Well summary table -->
         <div class="overflow-x-auto rounded-lg border border-ongc-border">
           <table class="w-full text-left text-xs">
-            <thead class="bg-black/70 text-slate-300 border-b border-ongc-border font-outfit">
+            <thead class="bg-black/70 border-b border-ongc-border font-outfit">
               <tr>
-                <th class="py-2 px-3">Well Name</th>
-                <th class="py-2 px-3">Status</th>
-                <th class="py-2 px-3">Total Depth</th>
-                <th class="py-2 px-3">Distance</th>
-                <th class="py-2 px-3">Historical Hazard</th>
+                <th class="py-2 px-3" data-i18n="th_well_name">Well Name</th>
+                <th class="py-2 px-3" data-i18n="th_status">Status</th>
+                <th class="py-2 px-3" data-i18n="th_total_depth">Total Depth</th>
+                <th class="py-2 px-3" data-i18n="th_distance">Distance</th>
+                <th class="py-2 px-3" data-i18n="th_historical_hazard">Historical Hazard</th>
               </tr>
             </thead>
-            <tbody id="well-summary-table-body" class="divide-y divide-ongc-border/40 font-mono text-slate-200">
+            <tbody id="well-summary-table-body" class="divide-y divide-ongc-border/40 font-mono">
               <!-- Injected via app.js -->
             </tbody>
           </table>
@@ -397,13 +412,13 @@
       <div class="glass-panel rounded-xl p-4 space-y-3">
         <div class="border-b border-ongc-border pb-3 flex justify-between items-center">
           <div>
-            <h2 class="text-base font-outfit font-black text-white flex items-center gap-2">
+            <h2 class="text-base font-outfit font-black flex items-center gap-2" data-i18n="ai_title">
               <i data-lucide="sparkles" class="w-5 h-5 text-amber-400"></i>
               Gemini AI Cognitive Drilling Assistant
             </h2>
-            <p class="text-xs text-slate-400">Ask any technical drilling question in plain English. Powered by Google Gemini AI grounded in ONGC Well Completion Reports.</p>
+            <p class="text-xs text-slate-400" data-i18n="ai_desc">Ask any technical drilling question in plain English or Hindi. Powered by Google Gemini AI grounded in ONGC Well Completion Reports.</p>
           </div>
-          <span class="text-xs px-2.5 py-1 bg-amber-950 text-amber-300 border border-amber-700/60 rounded-full font-mono font-bold">
+          <span class="text-xs px-2.5 py-1 bg-amber-950 text-amber-300 border border-amber-700/60 rounded-full font-mono font-bold" data-i18n="ai_badge">
             ✨ Gemini 2.5 Flash
           </span>
         </div>
@@ -411,22 +426,23 @@
         <div class="space-y-3 max-w-4xl mx-auto">
           <div class="relative">
             <input type="text" id="rag-query-input" placeholder="Ask AI: e.g. 'What LCM pill cured the mud loss in Well-07 at 3180m?'..." 
-                   class="w-full bg-[#050914] border border-ongc-border rounded-xl py-3 pl-10 pr-28 text-xs sm:text-sm text-white placeholder-slate-500 focus:outline-none focus:border-amber-500 shadow-inner">
+                   data-i18n="ai_placeholder"
+                   class="w-full bg-[#050914] border border-ongc-border rounded-xl py-3 pl-10 pr-28 text-xs sm:text-sm placeholder-slate-500 focus:outline-none focus:border-amber-500 shadow-inner">
             <i data-lucide="search" class="w-4 h-4 text-amber-400 absolute left-3.5 top-3.5"></i>
             <button onclick="executeRAGSearch()" class="absolute right-2 top-2 px-4 py-1.5 bg-gradient-to-r from-amber-500 to-amber-600 hover:from-amber-400 hover:to-amber-500 text-black rounded-lg text-xs font-black shadow transition flex items-center gap-1">
-              <i data-lucide="sparkles" class="w-3.5 h-3.5"></i> Ask
+              <i data-lucide="sparkles" class="w-3.5 h-3.5"></i> <span data-i18n="btn_ask">Ask AI</span>
             </button>
           </div>
 
           <div class="flex flex-wrap items-center gap-1.5 text-xs">
-            <span class="text-slate-400 font-semibold">Quick Questions:</span>
-            <button onclick="setQuery('What caused the severe mud loss at 3180m in Well-07 and what mitigation succeeded?')" class="px-2.5 py-1 rounded-full bg-black/50 hover:bg-black/80 text-slate-300 border border-ongc-border">
+            <span class="text-slate-400 font-semibold" data-i18n="quick_questions">Quick Questions:</span>
+            <button onclick="setQuery(t('qq1_text'))" class="px-2.5 py-1 rounded-full bg-black/50 hover:bg-black/80 border border-ongc-border" data-i18n="qq1">
               Mud Loss in Well-07 @ 3180m
             </button>
-            <button onclick="setQuery('How to prevent differential stuck pipe when drilling Krishna Sand-B horizon?')" class="px-2.5 py-1 rounded-full bg-black/50 hover:bg-black/80 text-slate-300 border border-ongc-border">
+            <button onclick="setQuery(t('qq2_text'))" class="px-2.5 py-1 rounded-full bg-black/50 hover:bg-black/80 border border-ongc-border" data-i18n="qq2">
               Stuck pipe prevention (Well-11)
             </button>
-            <button onclick="setQuery('What is the recommended mud weight and ECD window for Krishna Sand-B?')" class="px-2.5 py-1 rounded-full bg-black/50 hover:bg-black/80 text-slate-300 border border-ongc-border">
+            <button onclick="setQuery(t('qq3_text'))" class="px-2.5 py-1 rounded-full bg-black/50 hover:bg-black/80 border border-ongc-border" data-i18n="qq3">
               ONGC Mud Window Guidelines
             </button>
           </div>
@@ -443,11 +459,11 @@
       <div class="glass-panel rounded-xl p-4">
         <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2 border-b border-ongc-border pb-3 mb-3">
           <div>
-            <h2 class="text-base font-outfit font-black text-white flex items-center gap-2">
+            <h2 class="text-base font-outfit font-black flex items-center gap-2" data-i18n="corr_title">
               <i data-lucide="git-merge" class="w-5 h-5 text-amber-400"></i>
               Stratigraphic Depth Cross-Correlation
             </h2>
-            <p class="text-xs text-slate-400">Multi-well stratigraphic cross-section aligning active bit depth with offset formations (Krishna Sand-B, Shales) and historical loss horizons.</p>
+            <p class="text-xs text-slate-400" data-i18n="corr_desc">Multi-well stratigraphic cross-section aligning active bit depth with offset formations (Krishna Sand-B, Shales) and historical loss horizons.</p>
           </div>
           <span class="text-xs font-mono font-bold text-amber-400 bg-black/60 px-3 py-1 rounded-lg border border-ongc-border" id="corr-active-depth">3,182.0 m MD</span>
         </div>
@@ -463,17 +479,17 @@
       <div class="glass-panel rounded-xl p-4">
         <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2 border-b border-ongc-border pb-3 mb-3">
           <div>
-            <h2 class="text-base font-outfit font-black text-white flex items-center gap-2">
+            <h2 class="text-base font-outfit font-black flex items-center gap-2" data-i18n="incidents_title">
               <i data-lucide="history" class="w-5 h-5 text-amber-400"></i>
               Historical Offset Incidents & Lessons Learned
             </h2>
-            <p class="text-xs text-slate-400">Traceable historical operational events (Mud Loss, Stuck Pipe, Gas Influx, NPT) from surrounding ONGC blocks.</p>
+            <p class="text-xs text-slate-400" data-i18n="incidents_desc">Traceable historical operational events (Mud Loss, Stuck Pipe, Gas Influx, NPT) from surrounding ONGC blocks.</p>
           </div>
           <div class="flex items-center space-x-1.5 text-xs">
-            <button onclick="filterEvents('ALL')" class="px-2.5 py-1 rounded bg-black/50 hover:bg-black/80 text-white font-medium border border-ongc-border">All</button>
-            <button onclick="filterEvents('Severe Mud Loss')" class="px-2.5 py-1 rounded bg-red-950 text-red-300 border border-red-800 hover:bg-red-900 font-bold">Mud Loss</button>
-            <button onclick="filterEvents('Differential Stuck Pipe')" class="px-2.5 py-1 rounded bg-amber-950 text-amber-300 border border-amber-800 hover:bg-amber-900 font-bold">Stuck Pipe</button>
-            <button onclick="filterEvents('Gas Kick / Influx')" class="px-2.5 py-1 rounded bg-blue-950 text-blue-300 border border-blue-800 hover:bg-blue-900 font-bold">Gas Kick</button>
+            <button onclick="filterEvents('ALL')" class="px-2.5 py-1 rounded bg-black/50 hover:bg-black/80 font-medium border border-ongc-border" data-i18n="filter_all">All</button>
+            <button onclick="filterEvents('Severe Mud Loss')" class="px-2.5 py-1 rounded bg-red-950 text-red-300 border border-red-800 hover:bg-red-900 font-bold" data-i18n="filter_mud_loss">Mud Loss</button>
+            <button onclick="filterEvents('Differential Stuck Pipe')" class="px-2.5 py-1 rounded bg-amber-950 text-amber-300 border border-amber-800 hover:bg-amber-900 font-bold" data-i18n="filter_stuck_pipe">Stuck Pipe</button>
+            <button onclick="filterEvents('Gas Kick / Influx')" class="px-2.5 py-1 rounded bg-blue-950 text-blue-300 border border-blue-800 hover:bg-blue-900 font-bold" data-i18n="filter_gas_kick">Gas Kick</button>
           </div>
         </div>
 
@@ -487,37 +503,37 @@
     <div id="view-ingestion" class="hidden space-y-3">
       <div class="glass-panel rounded-xl p-4">
         <div class="border-b border-ongc-border pb-3 mb-3">
-          <h2 class="text-base font-outfit font-black text-white flex items-center gap-2">
+          <h2 class="text-base font-outfit font-black flex items-center gap-2" data-i18n="ingest_title">
             <i data-lucide="file-up" class="w-5 h-5 text-amber-400"></i>
             Smart WCR/DDR Ingestion Studio
           </h2>
-          <p class="text-xs text-slate-400">Upload scanned ONGC WCRs, Daily Drilling Reports (DDRs), and Mud Logs for live OCR extraction, Named Entity Recognition (NER), and knowledge graph ingestion.</p>
+          <p class="text-xs text-slate-400" data-i18n="ingest_desc">Upload scanned ONGC WCRs, Daily Drilling Reports (DDRs), and Mud Logs for live OCR extraction, Named Entity Recognition (NER), and knowledge graph ingestion.</p>
         </div>
 
         <div class="grid grid-cols-1 lg:grid-cols-12 gap-3">
           <div class="lg:col-span-5 space-y-2.5">
             <div class="border-2 border-dashed border-ongc-border hover:border-amber-400 rounded-xl p-6 text-center transition bg-black/40 cursor-pointer" onclick="triggerSampleIngestion('ONGC-KG-07-FINAL-WCR.pdf', 'Well Completion Report (WCR)')">
               <i data-lucide="upload-cloud" class="w-10 h-10 text-amber-400 mx-auto mb-1.5"></i>
-              <h3 class="text-xs font-bold text-white">Click to Upload or Run Sample Ingestion</h3>
-              <p class="text-[10px] text-slate-400 mt-0.5">Accepts PDF, Scanned Images, DOCX, WITSML, XLS, LAS</p>
+              <h3 class="text-xs font-bold" data-i18n="upload_box_title">Click to Upload or Run Sample Ingestion</h3>
+              <p class="text-[10px] text-slate-400 mt-0.5" data-i18n="upload_box_sub">Accepts PDF, Scanned Images, DOCX, WITSML, XLS, LAS</p>
             </div>
 
             <div class="bg-black/50 p-2.5 rounded-lg border border-ongc-border space-y-1.5">
-              <span class="text-[10px] font-outfit font-bold text-slate-300 uppercase tracking-wider block">ONGC Test Documents:</span>
+              <span class="text-[10px] font-outfit font-bold uppercase tracking-wider block" data-i18n="test_docs">ONGC Test Documents:</span>
               <button onclick="triggerSampleIngestion('ONGC-KG-07-ALOK-FINAL-WCR.pdf', 'Well Completion Report')" class="w-full text-left p-2 rounded bg-black/60 hover:bg-[#121F35] text-[11px] flex items-center justify-between border border-ongc-border">
-                <span class="font-semibold text-slate-200">ONGC-KG-07-ALOK-FINAL-WCR.pdf</span>
-                <span class="text-[10px] text-amber-400 font-bold">Ingest & OCR →</span>
+                <span class="font-semibold">ONGC-KG-07-ALOK-FINAL-WCR.pdf</span>
+                <span class="text-[10px] text-amber-400 font-bold" data-i18n="btn_ingest_ocr">Ingest & OCR →</span>
               </button>
               <button onclick="triggerSampleIngestion('ONGC-DDR-KG-11-SHIFT-42.xml', 'Daily Drilling Report')" class="w-full text-left p-2 rounded bg-black/60 hover:bg-[#121F35] text-[11px] flex items-center justify-between border border-ongc-border">
-                <span class="font-semibold text-slate-200">ONGC-DDR-KG-11-SHIFT-42.xml</span>
-                <span class="text-[10px] text-amber-400 font-bold">Ingest & OCR →</span>
+                <span class="font-semibold">ONGC-DDR-KG-11-SHIFT-42.xml</span>
+                <span class="text-[10px] text-amber-400 font-bold" data-i18n="btn_ingest_ocr">Ingest & OCR →</span>
               </button>
             </div>
           </div>
 
           <div class="lg:col-span-7 bg-black/50 p-3 rounded-lg border border-ongc-border">
             <div class="flex items-center justify-between mb-2 border-b border-ongc-border pb-1.5">
-              <span class="text-xs font-outfit font-bold text-slate-200 uppercase tracking-wider">Pipeline Execution Stepper:</span>
+              <span class="text-xs font-outfit font-bold uppercase tracking-wider" data-i18n="pipeline_stepper">Pipeline Execution Stepper:</span>
               <span id="pipeline-status-badge" class="text-[10px] font-mono px-2 py-0.5 rounded bg-black/60 text-slate-400">Ready</span>
             </div>
 
@@ -534,23 +550,23 @@
       <div class="glass-panel rounded-xl p-4">
         <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2 border-b border-ongc-border pb-3 mb-3">
           <div>
-            <h2 class="text-base font-outfit font-black text-white flex items-center gap-2">
+            <h2 class="text-base font-outfit font-black flex items-center gap-2" data-i18n="handover_title">
               <i data-lucide="file-check" class="w-5 h-5 text-amber-400"></i>
               ONGC Daily Drilling Hazard & Offset Well Shift Advisory Briefing
             </h2>
-            <p class="text-xs text-slate-400">Official ONGC RTOC Shift Handover Package with offset risk mitigation protocols and signoffs.</p>
+            <p class="text-xs text-slate-400" data-i18n="handover_desc">Official ONGC RTOC Shift Handover Package with offset risk mitigation protocols and signoffs.</p>
           </div>
           <div class="flex items-center space-x-2">
             <button onclick="window.print()" class="px-3 py-1.5 bg-gradient-to-r from-amber-500 to-amber-600 hover:from-amber-400 hover:to-amber-500 text-black rounded-lg text-xs font-bold shadow flex items-center gap-1">
-              <i data-lucide="printer" class="w-3.5 h-3.5"></i> Print PDF
+              <i data-lucide="printer" class="w-3.5 h-3.5"></i> <span data-i18n="btn_print">Print PDF</span>
             </button>
-            <button onclick="exportReportJSON()" class="px-3 py-1.5 bg-black/60 hover:bg-black/80 text-slate-200 rounded-lg text-xs font-bold border border-ongc-border shadow flex items-center gap-1">
-              <i data-lucide="download" class="w-3.5 h-3.5"></i> Export JSON
+            <button onclick="exportReportJSON()" class="px-3 py-1.5 bg-black/60 hover:bg-black/80 rounded-lg text-xs font-bold border border-ongc-border shadow flex items-center gap-1">
+              <i data-lucide="download" class="w-3.5 h-3.5"></i> <span data-i18n="btn_export_json">Export JSON</span>
             </button>
           </div>
         </div>
 
-        <div id="report-sheet-container" class="bg-[#050914] p-5 rounded-lg border border-ongc-border text-slate-100 max-w-4xl mx-auto shadow-xl space-y-3">
+        <div id="report-sheet-container" class="bg-[#050914] p-5 rounded-lg border border-ongc-border max-w-4xl mx-auto shadow-xl space-y-3">
           <!-- Injected via advisory.js -->
         </div>
       </div>
@@ -561,26 +577,26 @@
   <!-- ==================== SIH INNOVATION PITCH MODAL ==================== -->
   <div id="sih-modal" class="fixed inset-0 bg-black/80 backdrop-blur-sm z-50 hidden flex items-center justify-center p-4">
     <div class="glass-panel border-2 border-amber-500/60 rounded-2xl max-w-2xl w-full p-6 space-y-4 shadow-2xl relative">
-      <button onclick="toggleSIHModal()" class="absolute right-4 top-4 p-1.5 bg-dark-700 hover:bg-dark-600 text-slate-300 rounded-lg">
+      <button onclick="toggleSIHModal()" class="absolute right-4 top-4 p-1.5 bg-black/40 hover:bg-black/60 rounded-lg border border-ongc-border">
         <i data-lucide="x" class="w-5 h-5"></i>
       </button>
 
       <div class="border-b border-ongc-border pb-3">
         <span class="text-xs font-mono text-amber-400 font-bold uppercase tracking-wider">Smart India Hackathon (SIH 2026) Official Entry</span>
-        <h2 class="text-xl font-outfit font-black text-white mt-1">ONGC eRTMAC-NWIS: AI Drilling Intelligence</h2>
+        <h2 class="text-xl font-outfit font-black mt-1">ONGC eRTMAC-NWIS: AI Drilling Intelligence</h2>
         <p class="text-xs text-slate-300 mt-1">AI-Powered Offset Well Knowledge & Proactive Decision Support Platform</p>
       </div>
 
       <div class="grid grid-cols-2 gap-3 text-xs">
         <div class="bg-black/50 p-3 rounded-xl border border-ongc-border">
-          <strong class="text-amber-300 block mb-1 font-outfit text-sm">💰 Business & NPT Impact</strong>
-          <p class="text-slate-300 text-[11px] leading-relaxed">
+          <strong class="text-amber-400 block mb-1 font-outfit text-sm">💰 Business & NPT Impact</strong>
+          <p class="text-[11px] leading-relaxed">
             Eliminates high-cost drilling hazards (differential sticking, severe mud loss, kicks) saving up to <strong>₹18.5+ Crores</strong> in rig time per deepwater campaign.
           </p>
         </div>
         <div class="bg-black/50 p-3 rounded-xl border border-ongc-border">
-          <strong class="text-cyan-300 block mb-1 font-outfit text-sm">🧠 Cutting-Edge AI Engine</strong>
-          <p class="text-slate-300 text-[11px] leading-relaxed">
+          <strong class="text-cyan-400 block mb-1 font-outfit text-sm">🧠 Cutting-Edge AI Engine</strong>
+          <p class="text-[11px] leading-relaxed">
             Integrates <strong>Google Gemini 2.5 Flash</strong> with Grounded Retrieval-Augmented Generation (RAG) + Real-time Physics-based Risk Gauges.
           </p>
         </div>
@@ -588,7 +604,7 @@
 
       <div class="bg-black/50 p-3 rounded-xl border border-ongc-border text-xs space-y-1.5">
         <strong class="text-emerald-400 block font-outfit">🚀 Key Architectural Breakthroughs:</strong>
-        <ul class="list-disc pl-4 space-y-1 text-slate-300 text-[11px]">
+        <ul class="list-disc pl-4 space-y-1 text-[11px]">
           <li><strong>Geospatial Radar & Live GPS:</strong> Real-time distance and hazard correlation across offset wells.</li>
           <li><strong>Explainable AI (SHAP):</strong> Transparent feature drivers justifying every risk prediction score.</li>
           <li><strong>Automated Advisory:</strong> Closed-loop 1-click mitigation dispatch to rig floor toolpushers.</li>
@@ -606,7 +622,7 @@
   <!-- ==================== FOOTER ==================== -->
   <footer class="bg-[#040710] border-t border-ongc-border px-3.5 py-2 text-[10px] text-slate-400 flex flex-col sm:flex-row items-center justify-between gap-1.5">
     <div class="flex items-center space-x-2">
-      <span class="flex items-center gap-1 text-slate-200 font-semibold font-outfit">
+      <span class="flex items-center gap-1 font-semibold font-outfit">
         <span class="w-1.5 h-1.5 rounded-full bg-amber-400"></span> <strong>ONGC eRTMAC-NWIS</strong> (Real-Time Multi-Asset Center)
       </span>
       <span>|</span>
@@ -619,6 +635,7 @@
   </footer>
 
   <!-- Scripts -->
+  <script src="/static/js/i18n.js"></script>
   <script src="/static/js/map.js"></script>
   <script src="/static/js/telemetry.js"></script>
   <script src="/static/js/correlation.js"></script>

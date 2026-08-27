@@ -1,4 +1,4 @@
-// Real-time Drilling Telemetry Multi-Track Chart (Chart.js)
+// Real-time Drilling Telemetry Multi-Track Chart (Chart.js) with Dynamic Theme Support
 
 let telemetryChart = null;
 const MAX_DATA_POINTS = 30;
@@ -79,6 +79,10 @@ function initTelemetryChart() {
     telemetryChart.destroy();
   }
 
+  const isLight = document.body.classList.contains('light-theme');
+  const gridColor = isLight ? 'rgba(203, 213, 225, 0.6)' : 'rgba(30, 41, 59, 0.4)';
+  const labelColor = isLight ? '#475569' : '#94a3b8';
+
   telemetryChart = new Chart(ctx, {
     type: 'line',
     data: chartData,
@@ -95,24 +99,24 @@ function initTelemetryChart() {
           display: true,
           position: 'top',
           labels: {
-            color: '#94a3b8',
+            color: labelColor,
             font: { size: 10, family: 'Inter' },
             boxWidth: 10,
             boxHeight: 10
           }
         },
         tooltip: {
-          backgroundColor: '#0B1322',
+          backgroundColor: isLight ? '#FFFFFF' : '#0B1322',
           titleColor: '#38bdf8',
-          bodyColor: '#f1f5f9',
-          borderColor: '#1E293B',
+          bodyColor: isLight ? '#0F172A' : '#f1f5f9',
+          borderColor: isLight ? '#CBD5E1' : '#1E293B',
           borderWidth: 1
         }
       },
       scales: {
         x: {
-          ticks: { color: '#64748b', font: { size: 9, family: 'JetBrains Mono' }, maxTicksLimit: 6 },
-          grid: { color: 'rgba(30, 41, 59, 0.4)' }
+          ticks: { color: labelColor, font: { size: 9, family: 'JetBrains Mono' }, maxTicksLimit: 6 },
+          grid: { color: gridColor }
         },
         yROP: {
           type: 'linear',
@@ -120,7 +124,7 @@ function initTelemetryChart() {
           min: 0,
           max: 45,
           ticks: { color: '#38bdf8', font: { size: 9 } },
-          grid: { color: 'rgba(30, 41, 59, 0.4)' },
+          grid: { color: gridColor },
           title: { display: false }
         },
         ySPP: {
@@ -150,6 +154,25 @@ function initTelemetryChart() {
     }
   });
 }
+
+function updateChartTheme(theme) {
+  if (!telemetryChart) return;
+  const isLight = theme === 'light';
+  const gridColor = isLight ? 'rgba(203, 213, 225, 0.6)' : 'rgba(30, 41, 59, 0.4)';
+  const labelColor = isLight ? '#475569' : '#94a3b8';
+
+  telemetryChart.options.plugins.legend.labels.color = labelColor;
+  telemetryChart.options.plugins.tooltip.backgroundColor = isLight ? '#FFFFFF' : '#0B1322';
+  telemetryChart.options.plugins.tooltip.bodyColor = isLight ? '#0F172A' : '#f1f5f9';
+  telemetryChart.options.plugins.tooltip.borderColor = isLight ? '#CBD5E1' : '#1E293B';
+
+  telemetryChart.options.scales.x.ticks.color = labelColor;
+  telemetryChart.options.scales.x.grid.color = gridColor;
+  telemetryChart.options.scales.yROP.grid.color = gridColor;
+
+  telemetryChart.update('none');
+}
+window.updateChartTheme = updateChartTheme;
 
 function updateTelemetryChart(t) {
   if (!telemetryChart) {
