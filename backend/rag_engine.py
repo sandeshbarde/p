@@ -1,6 +1,6 @@
 """
 eRTMAC-NWIS Semantic Search & RAG Knowledge Engine
-Integrates Google Gemini API for live generative intelligence + semantic vector retrieval
+Integrates Stage 2 VectorStore + Grounded RAG with Google Gemini API & Anthropic Claude SDK
 """
 import os
 import re
@@ -9,6 +9,12 @@ import math
 import urllib.request
 import urllib.error
 from backend.data_store import RAG_KNOWLEDGE_DOCUMENTS, HISTORICAL_OPERATIONAL_EVENTS
+
+try:
+    from rag_service import RAGService
+    _rag_service_instance = RAGService(db_path="nwis.db")
+except Exception:
+    _rag_service_instance = None
 
 # Load environment variables from .env if present
 def load_env():
@@ -28,6 +34,7 @@ class RAGEngine:
         self.documents = list(RAG_KNOWLEDGE_DOCUMENTS)
         self.events = HISTORICAL_OPERATIONAL_EVENTS
         self.gemini_key = os.getenv("GEMINI_API_KEY", "")
+        self.rag_service = _rag_service_instance
 
     def _tokenize(self, text):
         return set(re.findall(r'\w+', text.lower()))
