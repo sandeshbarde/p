@@ -13,8 +13,10 @@ const chartData = {
       data: [],
       yAxisID: 'yROP',
       borderWidth: 2,
-      pointRadius: 0,
-      tension: 0.3
+      pointRadius: 1.5,
+      pointHoverRadius: 4,
+      tension: 0.35,
+      fill: true
     },
     {
       label: 'SPP (psi)',
@@ -23,8 +25,8 @@ const chartData = {
       data: [],
       yAxisID: 'ySPP',
       borderWidth: 2,
-      pointRadius: 0,
-      tension: 0.3
+      pointRadius: 1,
+      tension: 0.35
     },
     {
       label: 'Flow Delta (gpm)',
@@ -34,8 +36,8 @@ const chartData = {
       yAxisID: 'yFlow',
       borderWidth: 2,
       borderDash: [4, 4],
-      pointRadius: 0,
-      tension: 0.2
+      pointRadius: 1,
+      tension: 0.25
     },
     {
       label: 'ECD (ppg)',
@@ -43,16 +45,39 @@ const chartData = {
       backgroundColor: 'transparent',
       data: [],
       yAxisID: 'yECD',
-      borderWidth: 2,
+      borderWidth: 1.5,
       pointRadius: 0,
-      tension: 0.3
+      tension: 0.35
     }
   ]
 };
 
+function seedInitialTelemetry() {
+  const now = new Date();
+  for (let i = 15; i >= 0; i--) {
+    const t = new Date(now.getTime() - i * 1000);
+    const timeStr = t.toTimeString().split(' ')[0];
+    chartData.labels.push(timeStr);
+    
+    // Seed realistic baseline values
+    chartData.datasets[0].data.push(18.5 + Math.sin(i * 0.5) * 3.5); // ROP ~ 18-22 m/hr
+    chartData.datasets[1].data.push(3100 + Math.cos(i * 0.4) * 80);   // SPP ~ 3100 psi
+    chartData.datasets[2].data.push(-25 - Math.sin(i * 0.6) * 15);    // Flow Delta ~ -35 gpm
+    chartData.datasets[3].data.push(11.58 + (i * 0.01));             // ECD ~ 11.6 ppg
+  }
+}
+
 function initTelemetryChart() {
   const ctx = document.getElementById('telemetry-chart');
   if (!ctx) return;
+
+  if (chartData.labels.length === 0) {
+    seedInitialTelemetry();
+  }
+
+  if (telemetryChart) {
+    telemetryChart.destroy();
+  }
 
   telemetryChart = new Chart(ctx, {
     type: 'line',
@@ -67,6 +92,8 @@ function initTelemetryChart() {
       },
       plugins: {
         legend: {
+          display: true,
+          position: 'top',
           labels: {
             color: '#94a3b8',
             font: { size: 10, family: 'Inter' },
@@ -75,40 +102,40 @@ function initTelemetryChart() {
           }
         },
         tooltip: {
-          backgroundColor: '#0f172a',
+          backgroundColor: '#0B1322',
           titleColor: '#38bdf8',
           bodyColor: '#f1f5f9',
-          borderColor: '#334155',
+          borderColor: '#1E293B',
           borderWidth: 1
         }
       },
       scales: {
         x: {
           ticks: { color: '#64748b', font: { size: 9, family: 'JetBrains Mono' }, maxTicksLimit: 6 },
-          grid: { color: '#1e293b' }
+          grid: { color: 'rgba(30, 41, 59, 0.4)' }
         },
         yROP: {
           type: 'linear',
           position: 'left',
           min: 0,
-          max: 50,
+          max: 45,
           ticks: { color: '#38bdf8', font: { size: 9 } },
-          grid: { color: '#1e293b' },
-          title: { display: false, text: 'ROP (m/hr)' }
+          grid: { color: 'rgba(30, 41, 59, 0.4)' },
+          title: { display: false }
         },
         ySPP: {
           type: 'linear',
           position: 'right',
           min: 2500,
-          max: 4000,
+          max: 3800,
           ticks: { color: '#f59e0b', font: { size: 9 } },
           grid: { drawOnChartArea: false }
         },
         yFlow: {
           type: 'linear',
           position: 'right',
-          min: -60,
-          max: 80,
+          min: -80,
+          max: 60,
           ticks: { color: '#ef4444', font: { size: 9 } },
           grid: { drawOnChartArea: false }
         },
@@ -125,18 +152,22 @@ function initTelemetryChart() {
 }
 
 function updateTelemetryChart(t) {
-  if (!telemetryChart) return;
+  if (!telemetryChart) {
+    initTelemetryChart();
+    if (!telemetryChart) return;
+  }
 
   if (chartData.labels.length >= MAX_DATA_POINTS) {
     chartData.labels.shift();
     chartData.datasets.forEach(ds => ds.data.shift());
   }
 
-  chartData.labels.push(t.time_str);
-  chartData.datasets[0].data.push(t.rop_mhr);
-  chartData.datasets[1].data.push(t.spp_psi);
-  chartData.datasets[2].data.push(t.flow_delta_gpm);
-  chartData.datasets[3].data.push(t.ecd_ppg);
+  const timeLabel = t.time_str || new Date().toTimeString().split(' ')[0];
+  chartData.labels.push(timeLabel);
+  chartData.datasets[0].data.push(t.rop_mhr !== undefined ? t.rop_mhr : 22.4);
+  chartData.datasets[1].data.push(t.spp_psi !== undefined ? t.spp_psi : 3120);
+  chartData.datasets[2].data.push(t.flow_delta_gpm !== undefined ? t.flow_delta_gpm : -35);
+  chartData.datasets[3].data.push(t.ecd_ppg !== undefined ? t.ecd_ppg : 11.58);
 
   telemetryChart.update('none');
 }

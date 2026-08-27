@@ -1,36 +1,41 @@
-// eRTMAC-NWIS Master Application Controller
+// ONGC eRTMAC-NWIS Main Application Controller
 
 let activeTab = 'dashboard';
-let ws = null;
 let currentDepth = 3182.0;
+let ws = null;
+let currentScenario = 'APPROACHING_LOSS_ZONE';
+let audioAlertEnabled = false;
+let audioSiren = null;
 
-document.addEventListener('DOMContentLoaded', async () => {
-  console.log('eRTMAC-NWIS Initializing...');
+// --- Initialize App ---
+document.addEventListener('DOMContentLoaded', () => {
+  // 1. Initialize Chart & Map
+  if (window.initTelemetryChart) initTelemetryChart();
   
-  // 1. Fetch initial Wells and Stratigraphy
-  await loadInitialWells();
-  
-  // 2. Initialize Telemetry Chart & Map
-  initTelemetryChart();
-  
-  // 3. Load Timeline Events
-  await loadHistoricalEvents();
+  // 2. Fetch Initial Wells & Offsets
+  loadInitialWells();
 
-  // 4. Connect WebSocket / Live Stream
+  // 3. Connect Real-time Stream
   connectTelemetryStream();
 
-  // 5. Setup Scenario Selector Listener
-  const scenarioSelector = document.getElementById('scenario-selector');
-  if (scenarioSelector) {
-    scenarioSelector.addEventListener('change', async (e) => {
-      await fetch('/api/scenario', {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ scenario: e.target.value })
-      });
+  // 4. Scenario Selector Listener
+  const scenarioSelect = document.getElementById('scenario-selector');
+  if (scenarioSelect) {
+    scenarioSelect.addEventListener('change', async (e) => {
+      currentScenario = e.target.value;
+      try {
+        await fetch('/api/set-scenario', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ scenario: currentScenario })
+        });
+      } catch (err) {
+        console.error('Failed to change scenario:', err);
+      }
     });
   }
 
+  // 5. Lucide Icons
   if (window.lucide) lucide.createIcons();
 });
 
@@ -61,6 +66,7 @@ function switchTab(tabName) {
   if (tabName === 'dashboard' || tabName === 'mapview') {
     setTimeout(() => {
       if (window.wellMap) window.wellMap.invalidateSize();
+      if (window.telemetryChart) window.telemetryChart.resize();
     }, 100);
   } else if (tabName === 'correlation') {
     loadCorrelationView(currentDepth);
@@ -78,25 +84,25 @@ async function loadInitialWells() {
     const data = await res.json();
     
     // Initialize Map
-    initWellMap(data);
+    if (window.initWellMap) initWellMap(data);
 
     // Render Well Summary Table
     const tableBody = document.getElementById('well-summary-table-body');
     if (tableBody) {
       tableBody.innerHTML = '';
-      data.all_wells.forEach(w => {
+      (data.all_wells || []).forEach(w => {
         const isActive = w.is_active_target;
         const tr = document.createElement('tr');
         tr.className = `hover:bg-dark-800 transition ${isActive ? 'bg-cyan-950/30 font-semibold' : ''}`;
         tr.innerHTML = `
-          <td class="py-1 px-2 flex items-center gap-1.5">
+          <td class="py-1.5 px-3 flex items-center gap-1.5">
             <span class="w-2 h-2 rounded-full ${isActive ? 'bg-cyan-400 animate-ping' : (w.id === 'WELL-07' ? 'bg-red-400' : 'bg-amber-400')}"></span>
             <span class="${isActive ? 'text-cyan-300 font-bold' : 'text-slate-200'}">${w.name}</span>
           </td>
-          <td class="py-1 px-2 text-slate-400">${w.status}</td>
-          <td class="py-1 px-2 font-mono text-amber-400">${w.current_depth_m}</td>
-          <td class="py-1 px-2 text-slate-400 font-mono">${isActive ? '0.0 km (Target)' : `${w.distance_km} km`}</td>
-          <td class="py-1 px-2 text-[10px] ${w.key_hazard ? 'text-red-400 font-medium' : 'text-emerald-400'}">${w.key_hazard || 'Nominal Drilling'}</td>
+          <td class="py-1.5 px-3 text-slate-400">${w.status}</td>
+          <td class="py-1.5 px-3 font-mono text-amber-400">${w.current_depth_m}m</td>
+          <td class="py-1.5 px-3 text-slate-400 font-mono">${isActive ? '0.0 km (Target)' : `${w.distance_km} km`}</td>
+          <td class="py-1.5 px-3 text-[10.5px] ${w.key_hazard ? 'text-red-400 font-bold' : 'text-emerald-400'}">${w.key_hazard || 'Nominal Drilling'}</td>
         `;
         tableBody.appendChild(tr);
       });
@@ -119,7 +125,9 @@ function connectTelemetryStream() {
       handleLiveFrame(data);
     };
     ws.onclose = () => {
-      console.warn('WebSocket closed, switching to REST polling fallback...');
+      startRestPollingFallback();
+    };
+    ws.onerror = () => {
       startRestPollingFallback();
     };
   } catch (e) {
@@ -127,19 +135,21 @@ function connectTelemetryStream() {
   }
 }
 
+let pollingInterval = null;
 function startRestPollingFallback() {
-  setInterval(async () => {
+  if (pollingInterval) return;
+  pollingInterval = setInterval(async () => {
     try {
       const res = await fetch('/api/risk-prediction');
       const data = await res.json();
       handleLiveFrame(data);
     } catch (err) {
-      console.error('Polling error:', err);
+      console.warn('Polling error:', err);
     }
   }, 1000);
 }
 
-// --- Real-time Frame Handler ---
+// --- Real-time Frame Handler (with safe null-checks) ---
 function handleLiveFrame(data) {
   const t = data.telemetry;
   const r = data.prediction;
@@ -154,22 +164,37 @@ function handleLiveFrame(data) {
   const rtTime = document.getElementById('rt-timestamp');
   if (rtTime) rtTime.innerText = t.time_str;
 
-  // 2. Update HUD Gauges
-  document.getElementById('gauge-rop').innerText = t.rop_mhr.toFixed(1);
-  document.getElementById('gauge-wob').innerText = t.wob_klbf.toFixed(1);
-  document.getElementById('gauge-rpm').innerText = t.rpm.toFixed(0);
-  document.getElementById('gauge-spp').innerText = t.spp_psi.toFixed(0);
-  document.getElementById('gauge-flow').innerText = `${t.flow_out_gpm.toFixed(0)} / ${t.flow_in_gpm.toFixed(0)}`;
-  document.getElementById('gauge-gas').innerText = t.gas_units.toFixed(1);
-  document.getElementById('panel-mud-ecd').innerText = `${t.mud_weight_ppg.toFixed(2)} ppg / ${t.ecd_ppg.toFixed(2)} ppg`;
+  // 2. Safe HUD Gauges Update
+  const gRop = document.getElementById('gauge-rop');
+  if (gRop) gRop.innerText = t.rop_mhr.toFixed(1);
 
-  // 3. Update Multi-Track Chart
-  updateTelemetryChart(t);
+  const gWob = document.getElementById('gauge-wob');
+  if (gWob) gWob.innerText = t.wob_klbf.toFixed(1);
 
-  // 4. Update Risk Panel & Gauge Meter
+  const gRpm = document.getElementById('gauge-rpm');
+  if (gRpm) gRpm.innerText = t.rpm.toFixed(0);
+
+  const gSpp = document.getElementById('gauge-spp');
+  if (gSpp) gSpp.innerText = t.spp_psi.toFixed(0);
+
+  const gFlow = document.getElementById('gauge-flow');
+  if (gFlow) gFlow.innerText = `${t.flow_out_gpm.toFixed(0)} / ${t.flow_in_gpm.toFixed(0)}`;
+
+  const gGas = document.getElementById('gauge-gas');
+  if (gGas) gGas.innerText = t.gas_units.toFixed(1);
+
+  const pMudEcd = document.getElementById('panel-mud-ecd');
+  if (pMudEcd) pMudEcd.innerText = `${t.mud_weight_ppg.toFixed(2)} ppg / ${t.ecd_ppg.toFixed(2)} ppg`;
+
+  // 3. Update Multi-Track Chart (always called safely)
+  if (window.updateTelemetryChart) {
+    updateTelemetryChart(t);
+  }
+
+  // 4. Update Risk Panel
   updateRiskPanel(r);
 
-  // 5. Update Proactive Alert Banner
+  // 5. Update Alert Banner
   updateAlertBanner(r);
 }
 
@@ -179,11 +204,9 @@ function updateRiskPanel(r) {
   const level = r.risk_level;
 
   const scoreText = document.getElementById('gauge-score-text');
-  const labelText = document.getElementById('gauge-label-text');
-  const riskBadge = document.getElementById('risk-badge');
-  const needle = document.getElementById('gauge-needle');
-
   if (scoreText) scoreText.innerText = score.toFixed(2);
+
+  const labelText = document.getElementById('gauge-label-text');
   if (labelText) {
     labelText.innerText = `${level} RISK`;
     labelText.className = `text-[10px] font-bold uppercase tracking-widest ${
@@ -191,16 +214,17 @@ function updateRiskPanel(r) {
     }`;
   }
 
+  const riskBadge = document.getElementById('risk-badge');
   if (riskBadge) {
     riskBadge.innerText = `${level} RISK (${score.toFixed(2)})`;
-    riskBadge.className = `px-2 py-0.5 rounded text-[11px] font-extrabold border ${
-      level === 'CRITICAL' || level === 'HIGH' ? 'bg-red-950 text-red-400 border-red-800' : 'bg-emerald-950 text-emerald-400 border-emerald-800'
+    riskBadge.className = `px-2 py-0.5 rounded text-[10px] font-black font-mono border ${
+      level === 'CRITICAL' || level === 'HIGH' ? 'bg-red-950 text-red-300 border-red-800' : 'bg-emerald-950 text-emerald-400 border-emerald-800'
     }`;
   }
 
-  // Calculate needle angle (-90 deg to +90 deg based on score 0 to 1)
+  const needle = document.getElementById('gauge-needle');
   if (needle) {
-    const angleRad = Math.PI * (1 - score); // from PI (left) to 0 (right)
+    const angleRad = Math.PI * (1 - score);
     const cx = 100, cy = 100, length = 68;
     const nx = cx - length * Math.cos(angleRad);
     const ny = cy - length * Math.sin(angleRad);
@@ -215,29 +239,20 @@ function updateRiskPanel(r) {
     const stuckPct = Math.round(b.stuck_pipe_probability * 100);
     const kickPct = Math.round(b.gas_kick_probability * 100);
 
-    document.getElementById('prob-loss').innerText = `${lossPct}%`;
-    document.getElementById('bar-loss').style.width = `${lossPct}%`;
+    const pLoss = document.getElementById('prob-loss');
+    if (pLoss) pLoss.innerText = `${lossPct}%`;
+    const bLoss = document.getElementById('bar-loss');
+    if (bLoss) bLoss.style.width = `${lossPct}%`;
 
-    document.getElementById('prob-stuck').innerText = `${stuckPct}%`;
-    document.getElementById('bar-stuck').style.width = `${stuckPct}%`;
+    const pStuck = document.getElementById('prob-stuck');
+    if (pStuck) pStuck.innerText = `${stuckPct}%`;
+    const bStuck = document.getElementById('bar-stuck');
+    if (bStuck) bStuck.style.width = `${stuckPct}%`;
 
-    document.getElementById('prob-kick').innerText = `${kickPct}%`;
-    document.getElementById('bar-kick').style.width = `${kickPct}%`;
-  }
-
-  // Key Drivers List
-  const driversContainer = document.getElementById('key-drivers-list');
-  if (driversContainer && r.key_drivers) {
-    driversContainer.innerHTML = '';
-    r.key_drivers.forEach(d => {
-      const li = document.createElement('li');
-      li.className = 'flex items-center justify-between text-slate-300';
-      li.innerHTML = `
-        <span class="truncate pr-2">&bull; ${d.factor}</span>
-        <span class="font-mono text-[10px] font-bold ${d.severity === 'CRITICAL' ? 'text-red-400' : 'text-amber-400'}">${d.weight_pct}%</span>
-      `;
-      driversContainer.appendChild(li);
-    });
+    const pKick = document.getElementById('prob-kick');
+    if (pKick) pKick.innerText = `${kickPct}%`;
+    const bKick = document.getElementById('bar-kick');
+    if (bKick) bKick.style.width = `${kickPct}%`;
   }
 
   // Recommendations Checklist
@@ -246,11 +261,11 @@ function updateRiskPanel(r) {
     recContainer.innerHTML = '';
     r.recommendations.forEach(rec => {
       const card = document.createElement('div');
-      card.className = 'p-2 rounded bg-dark-800 border border-dark-700 hover:border-dark-600 transition space-y-1 text-xs';
+      card.className = 'p-2 rounded bg-black/40 border border-ongc-border hover:border-amber-500/40 transition space-y-1 text-xs';
       card.innerHTML = `
         <div class="flex items-center justify-between">
           <span class="font-bold text-slate-200">${rec.action}</span>
-          <span class="text-[9px] font-mono px-1 py-0.5 rounded bg-red-950 text-red-300 border border-red-800">${rec.priority}</span>
+          <span class="text-[9px] font-mono px-1 py-0.5 rounded bg-red-950 text-red-300 border border-red-800 font-bold">${rec.priority}</span>
         </div>
         <p class="text-[10.5px] text-slate-400">${rec.detail}</p>
         <div class="text-[9.5px] text-cyan-400 font-mono">Ref: ${rec.offset_reference}</div>
@@ -262,21 +277,24 @@ function updateRiskPanel(r) {
 
 // --- Proactive Alert Banner ---
 function updateAlertBanner(r) {
-  const banner = document.getElementById('proactive-alert-banner');
-  if (!banner) return;
+  const alertTitle = document.getElementById('alert-title');
+  const alertMsg = document.getElementById('alert-message');
 
   if (r.proactive_alert && r.proactive_alert.active) {
-    banner.classList.remove('hidden');
-    document.getElementById('alert-title').innerText = r.proactive_alert.title;
-    document.getElementById('alert-message').innerText = r.proactive_alert.message;
+    if (alertTitle) alertTitle.innerText = r.proactive_alert.title;
+    if (alertMsg) alertMsg.innerText = r.proactive_alert.message;
   }
 }
 
-function dismissAlert() {
-  const banner = document.getElementById('proactive-alert-banner');
-  if (banner) banner.classList.add('hidden');
+function toggleAudioAlert() {
+  audioAlertEnabled = !audioAlertEnabled;
+  const icon = document.getElementById('audio-icon');
+  if (icon) {
+    icon.className = audioAlertEnabled ? 'w-3.5 h-3.5 text-emerald-400' : 'w-3.5 h-3.5 text-amber-300';
+  }
+  alert(audioAlertEnabled ? "Audio siren alert enabled." : "Audio siren alert muted.");
 }
 
 function executeMitigationProtocol() {
-  alert('Mitigation Protocol Activated:\n1. Flow rate throttled to 620 gpm.\n2. Mud conditioning started in active pit.\n3. 40 bbl LCM pill staged.');
+  alert('🚀 Proactive Mitigation Dispatched to Rig Floor:\n\n1. Mud pump flow throttled to 620 gpm.\n2. 40 bbl cross-linked LCM pill staged in slug pit.\n3. ECD window locked below 11.20 ppg.');
 }
