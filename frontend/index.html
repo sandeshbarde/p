@@ -29,9 +29,9 @@
               'red-light': '#A31D24',
               gold: '#D4AF37',
               'gold-light': '#FCD34D',
-              navy: '#070C16',
-              card: '#0D1524',
-              border: '#18263E'
+              navy: '#060A13',
+              card: '#0B1322',
+              border: '#1A2B47'
             }
           }
         }
@@ -39,9 +39,9 @@
     }
   </script>
 </head>
-<body class="bg-[#070C16] text-slate-100 min-h-screen flex flex-col font-sans selection:bg-red-600 selection:text-white">
+<body class="bg-[#060A13] text-slate-100 min-h-screen flex flex-col font-sans selection:bg-red-600 selection:text-white">
 
-  <!-- ==================== 1. TOP PSU BADGE ==================== -->
+  <!-- ==================== 1. TOP NATIONAL PSU RIBBON ==================== -->
   <div class="bg-gradient-to-r from-[#FF9933] via-white to-[#138808] h-1 w-full"></div>
   <div class="bg-[#040710] border-b border-ongc-border/60 px-3 py-1 flex items-center justify-between text-[11px] text-slate-400">
     <div class="flex items-center space-x-2">
@@ -50,18 +50,18 @@
       <span class="text-amber-400 font-semibold font-mono">ONGC Maharatna Enterprise</span>
     </div>
     <div class="flex items-center space-x-2 text-[10px]">
-      <span class="bg-amber-500/10 text-amber-300 px-2 py-0.5 rounded border border-amber-500/30 font-bold font-mono">
-        🏆 SIH 2026 ONGC SOLVER
-      </span>
+      <button onclick="toggleSIHModal()" class="bg-gradient-to-r from-amber-500/20 to-red-500/20 hover:from-amber-500/30 hover:to-red-500/30 text-amber-300 px-2 py-0.5 rounded border border-amber-500/40 font-bold font-mono transition flex items-center gap-1">
+        🏆 SIH 2026 Solution Brief <i data-lucide="info" class="w-3 h-3"></i>
+      </button>
       <span class="text-slate-400 hidden sm:inline">v2.4 Smart RTOC</span>
     </div>
   </div>
 
-  <!-- ==================== 2. CLEAN & COMPACT ONGC HEADER ==================== -->
+  <!-- ==================== 2. SLEEK ONGC CORPORATE HEADER ==================== -->
   <header class="bg-gradient-to-r from-[#5C0C0E] via-[#8B181B] to-[#450A0B] border-b border-amber-500/20 px-3.5 py-2 sticky top-0 z-50 shadow-md">
     <div class="max-w-[1920px] mx-auto flex flex-wrap items-center justify-between gap-2">
       
-      <!-- Brand & Name -->
+      <!-- ONGC Brand -->
       <div class="flex items-center space-x-2.5">
         <div class="h-9 w-9 rounded-lg bg-gradient-to-br from-white to-amber-100 border border-amber-400 flex items-center justify-center text-center font-black shadow p-1 shrink-0">
           <div>
@@ -88,36 +88,42 @@
         </div>
       </div>
 
-      <!-- Quick Action Controls -->
+      <!-- Live GPS & Controls -->
       <div class="flex items-center space-x-2">
-        <!-- Live GPS Location Button -->
+        <!-- Live GPS Button -->
         <button onclick="locateUserLiveLocation()" class="flex items-center space-x-1 px-2.5 py-1.5 bg-emerald-600 hover:bg-emerald-500 text-white rounded-lg text-[11px] font-bold shadow transition animate-bounce">
           <i data-lucide="navigation" class="w-3.5 h-3.5"></i>
           <span>📍 My Live Location</span>
         </button>
 
-        <!-- Scenario Selector -->
+        <!-- Scenario Switcher -->
         <div class="flex items-center space-x-1 bg-black/40 px-2 py-1 rounded-lg border border-amber-500/30">
           <i data-lucide="cpu" class="w-3.5 h-3.5 text-amber-400"></i>
           <select id="scenario-selector" class="bg-black/80 text-[10.5px] text-amber-300 font-semibold rounded px-1.5 py-0.5 focus:outline-none cursor-pointer">
-            <option value="APPROACHING_LOSS_ZONE" selected>⚠️ Approaching Mud Loss Zone (3,180m)</option>
-            <option value="NORMAL_DRILLING">🟢 Normal Drilling</option>
-            <option value="GAS_KICK_INFLUX">🚨 Gas Kick Influx</option>
-            <option value="STUCK_PIPE_WARNING">🛑 Stuck Pipe Warning</option>
+            <option value="APPROACHING_LOSS_ZONE" selected>⚠️ Approaching Mud Loss (3,180m)</option>
+            <option value="NORMAL_DRILLING">🟢 Normal Operations</option>
+            <option value="GAS_KICK_INFLUX">🚨 Gas Kick @ 3,310m</option>
+            <option value="STUCK_PIPE_WARNING">🛑 Stuck Pipe @ 3,240m</option>
           </select>
         </div>
 
-        <!-- Mode Toggle: Simple vs Pro -->
-        <button onclick="toggleModeView()" id="mode-toggle-btn" class="px-2.5 py-1 bg-black/50 hover:bg-black/70 text-amber-300 border border-amber-500/40 rounded-lg text-[10.5px] font-bold">
-          ⚡ Simple View
+        <!-- Audio Alert Sound -->
+        <button id="btn-audio-toggle" onclick="toggleAudioAlert()" title="Toggle Alert Audio Siren" class="p-1.5 rounded-lg bg-black/40 hover:bg-black/60 text-amber-300 border border-amber-500/30">
+          <i data-lucide="volume-2" id="audio-icon" class="w-3.5 h-3.5"></i>
+        </button>
+
+        <!-- Quick Shift Report -->
+        <button onclick="switchTab('reports'); generateReport();" class="flex items-center space-x-1 px-2.5 py-1 bg-gradient-to-r from-amber-500 to-amber-600 hover:from-amber-400 hover:to-amber-500 text-black rounded-lg text-[10.5px] font-bold shadow transition">
+          <i data-lucide="file-text" class="w-3 h-3"></i>
+          <span>Advisory</span>
         </button>
       </div>
 
     </div>
   </header>
 
-  <!-- ==================== 3. CLEAN & INTUITIVE NAVIGATION ==================== -->
-  <nav class="bg-[#090F1C] border-b border-ongc-border px-3 py-1 flex items-center justify-between text-xs overflow-x-auto sticky top-[53px] z-40 shadow-sm">
+  <!-- ==================== 3. NAVIGATION RIBBON ==================== -->
+  <nav class="bg-[#080E1A] border-b border-ongc-border px-3 py-1 flex items-center justify-between text-xs overflow-x-auto sticky top-[53px] z-40 shadow-sm">
     <div class="flex items-center space-x-1">
       <button onclick="switchTab('dashboard')" id="tab-btn-dashboard" class="ongc-tab-active px-3 py-1.5 rounded-lg text-xs font-bold flex items-center space-x-1.5 transition">
         <i data-lucide="compass" class="w-4 h-4 text-amber-300"></i>
@@ -155,18 +161,18 @@
     </div>
   </nav>
 
-  <!-- ==================== MAIN CONTENT ==================== -->
+  <!-- ==================== MAIN WORKSPACE ==================== -->
   <main class="flex-1 p-3 space-y-3 max-w-[1920px] mx-auto w-full">
 
-    <!-- ==================== TAB 1: SIMPLE EXECUTIVE COCKPIT ==================== -->
+    <!-- ==================== TAB 1: LIVE EXECUTIVE COCKPIT ==================== -->
     <div id="view-dashboard" class="space-y-3">
       
-      <!-- 🌟 3 BIG INTUITIVE EXECUTIVE SUMMARY CARDS (Simple to Understand in 3 Seconds!) -->
+      <!-- 🌟 3 BIG INTUITIVE EXECUTIVE SUMMARY CARDS -->
       <div class="grid grid-cols-1 md:grid-cols-3 gap-3">
         
         <!-- CARD 1: Current Drilling Status -->
         <div class="glass-panel rounded-xl p-3.5 border-l-4 border-cyan-400 shadow-lg flex flex-col justify-between">
-          <div class="flex items-center justify-between mb-1.5">
+          <div class="flex items-center justify-between mb-1">
             <span class="text-[11px] font-bold uppercase tracking-wider text-cyan-300 font-outfit flex items-center gap-1.5">
               <i data-lucide="compass" class="w-4 h-4"></i> 1. Current Drill Bit Position
             </span>
@@ -184,9 +190,9 @@
           </div>
         </div>
 
-        <!-- CARD 2: Danger Ahead (AI Prediction) -->
+        <!-- CARD 2: Danger Ahead -->
         <div class="glass-panel rounded-xl p-3.5 border-l-4 border-red-500 shadow-lg flex flex-col justify-between glass-panel-glow-red">
-          <div class="flex items-center justify-between mb-1.5">
+          <div class="flex items-center justify-between mb-1">
             <span class="text-[11px] font-bold uppercase tracking-wider text-red-400 font-outfit flex items-center gap-1.5">
               <i data-lucide="alert-octagon" class="w-4 h-4"></i> 2. Hazard Predicted Ahead
             </span>
@@ -196,7 +202,7 @@
           </div>
           <div class="my-1">
             <div class="text-base sm:text-lg font-black text-red-200" id="alert-title">
-              Severe Mud Loss Window (3,180m - 3,250m)
+              Severe Mud Loss Horizon (3,180m - 3,250m)
             </div>
             <p class="text-[11px] text-slate-300 mt-0.5 leading-relaxed">
               Offset Well <strong class="text-amber-300">ONGC-KG-07-ALOK</strong> lost <strong>65 bbl/hr</strong> at this exact depth!
@@ -208,9 +214,9 @@
           </div>
         </div>
 
-        <!-- CARD 3: Recommended Action -->
+        <!-- CARD 3: Action Required -->
         <div class="glass-panel rounded-xl p-3.5 border-l-4 border-amber-400 shadow-lg flex flex-col justify-between">
-          <div class="flex items-center justify-between mb-1.5">
+          <div class="flex items-center justify-between mb-1">
             <span class="text-[11px] font-bold uppercase tracking-wider text-amber-300 font-outfit flex items-center gap-1.5">
               <i data-lucide="shield-check" class="w-4 h-4"></i> 3. Immediate Action Required
             </span>
@@ -552,6 +558,51 @@
 
   </main>
 
+  <!-- ==================== SIH INNOVATION PITCH MODAL ==================== -->
+  <div id="sih-modal" class="fixed inset-0 bg-black/80 backdrop-blur-sm z-50 hidden flex items-center justify-center p-4">
+    <div class="glass-panel border-2 border-amber-500/60 rounded-2xl max-w-2xl w-full p-6 space-y-4 shadow-2xl relative">
+      <button onclick="toggleSIHModal()" class="absolute right-4 top-4 p-1.5 bg-dark-700 hover:bg-dark-600 text-slate-300 rounded-lg">
+        <i data-lucide="x" class="w-5 h-5"></i>
+      </button>
+
+      <div class="border-b border-ongc-border pb-3">
+        <span class="text-xs font-mono text-amber-400 font-bold uppercase tracking-wider">Smart India Hackathon (SIH 2026) Official Entry</span>
+        <h2 class="text-xl font-outfit font-black text-white mt-1">ONGC eRTMAC-NWIS: AI Drilling Intelligence</h2>
+        <p class="text-xs text-slate-300 mt-1">AI-Powered Offset Well Knowledge & Proactive Decision Support Platform</p>
+      </div>
+
+      <div class="grid grid-cols-2 gap-3 text-xs">
+        <div class="bg-black/50 p-3 rounded-xl border border-ongc-border">
+          <strong class="text-amber-300 block mb-1 font-outfit text-sm">💰 Business & NPT Impact</strong>
+          <p class="text-slate-300 text-[11px] leading-relaxed">
+            Eliminates high-cost drilling hazards (differential sticking, severe mud loss, kicks) saving up to <strong>₹18.5+ Crores</strong> in rig time per deepwater campaign.
+          </p>
+        </div>
+        <div class="bg-black/50 p-3 rounded-xl border border-ongc-border">
+          <strong class="text-cyan-300 block mb-1 font-outfit text-sm">🧠 Cutting-Edge AI Engine</strong>
+          <p class="text-slate-300 text-[11px] leading-relaxed">
+            Integrates <strong>Google Gemini 2.5 Flash</strong> with Grounded Retrieval-Augmented Generation (RAG) + Real-time Physics-based Risk Gauges.
+          </p>
+        </div>
+      </div>
+
+      <div class="bg-black/50 p-3 rounded-xl border border-ongc-border text-xs space-y-1.5">
+        <strong class="text-emerald-400 block font-outfit">🚀 Key Architectural Breakthroughs:</strong>
+        <ul class="list-disc pl-4 space-y-1 text-slate-300 text-[11px]">
+          <li><strong>Geospatial Radar & Live GPS:</strong> Real-time distance and hazard correlation across offset wells.</li>
+          <li><strong>Explainable AI (SHAP):</strong> Transparent feature drivers justifying every risk prediction score.</li>
+          <li><strong>Automated Advisory:</strong> Closed-loop 1-click mitigation dispatch to rig floor toolpushers.</li>
+        </ul>
+      </div>
+
+      <div class="text-center pt-2">
+        <button onclick="toggleSIHModal()" class="px-6 py-2 bg-gradient-to-r from-amber-500 to-amber-600 hover:from-amber-400 hover:to-amber-500 text-black font-black text-xs rounded-xl shadow-lg transition">
+          Got it! Explore Live Cockpit →
+        </button>
+      </div>
+    </div>
+  </div>
+
   <!-- ==================== FOOTER ==================== -->
   <footer class="bg-[#040710] border-t border-ongc-border px-3.5 py-2 text-[10px] text-slate-400 flex flex-col sm:flex-row items-center justify-between gap-1.5">
     <div class="flex items-center space-x-2">
@@ -584,12 +635,11 @@
       }
     });
 
-    let isSimpleMode = true;
-    function toggleModeView() {
-      isSimpleMode = !isSimpleMode;
-      const btn = document.getElementById('mode-toggle-btn');
-      if (btn) {
-        btn.innerText = isSimpleMode ? "⚡ Simple View" : "🔬 Pro Engineering View";
+    function toggleSIHModal() {
+      const modal = document.getElementById('sih-modal');
+      if (modal) {
+        modal.classList.toggle('hidden');
+        if (window.lucide) lucide.createIcons();
       }
     }
   </script>

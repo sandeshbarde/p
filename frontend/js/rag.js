@@ -1,4 +1,6 @@
-// AI Semantic Search & RAG Knowledge Engine Controller
+// AI Semantic Search & RAG Knowledge Engine Controller with Voice Speech Readout
+
+let currentAIText = "";
 
 function setQuery(text) {
   const input = document.getElementById('rag-query-input');
@@ -18,12 +20,12 @@ async function executeRAGSearch() {
 
   // Show loading spinner
   container.innerHTML = `
-    <div class="bg-dark-900 border border-purple-500/40 rounded-lg p-6 text-center space-y-3 animate-pulse">
-      <div class="inline-block p-3 bg-purple-950/80 rounded-full border border-purple-800 text-purple-400">
+    <div class="glass-panel border border-amber-500/40 rounded-xl p-6 text-center space-y-2.5 animate-pulse">
+      <div class="inline-block p-3 bg-amber-950/80 rounded-full border border-amber-700 text-amber-400">
         <i data-lucide="sparkles" class="w-6 h-6 animate-spin"></i>
       </div>
-      <h3 class="text-sm font-bold text-white">Synthesizing Technical Drilling Knowledge...</h3>
-      <p class="text-xs text-slate-400">Searching Vector Database across WCRs, DDRs, and Mud Logs with Cosine Similarity</p>
+      <h3 class="text-sm font-bold text-white font-outfit">Consulting ONGC Knowledge Graph & Gemini AI...</h3>
+      <p class="text-xs text-slate-400 font-mono">Embedding query & calculating cosine vector similarity across WCRs, DDRs, and IDT standards</p>
     </div>
   `;
   if (window.lucide) lucide.createIcons();
@@ -35,41 +37,52 @@ async function executeRAGSearch() {
       body: JSON.stringify({ query, top_k: 3 })
     });
     const data = await res.json();
+    currentAIText = data.ai_synthesis;
 
-    // Render Synthesis Box
     let sourcesHtml = '';
     (data.sources || []).forEach(src => {
       sourcesHtml += `
-        <div class="p-3 bg-dark-800 rounded-lg border border-dark-700 space-y-1">
+        <div class="p-3 bg-black/50 rounded-lg border border-ongc-border space-y-1 text-xs">
           <div class="flex items-center justify-between">
-            <span class="text-xs font-bold text-purple-300">${src.title}</span>
-            <span class="text-[10px] font-mono px-2 py-0.5 rounded bg-purple-950 text-purple-400 border border-purple-800">
-              Match Score: ${(src.score * 100).toFixed(0)}%
+            <span class="font-bold text-amber-300 font-outfit">${src.title}</span>
+            <span class="text-[10px] font-mono px-2 py-0.5 rounded bg-amber-950 text-amber-400 border border-amber-800 font-bold">
+              Similarity: ${(src.score * 100).toFixed(0)}%
             </span>
           </div>
-          <div class="text-[10px] text-slate-400">Source: ${src.source} (${src.doc_type})</div>
-          <p class="text-[11px] text-slate-300 mt-1 italic bg-dark-900/80 p-2 rounded border border-dark-700/60">"${src.content_snippet}"</p>
+          <div class="text-[10.5px] text-slate-400">Source: ${src.source} (${src.doc_type})</div>
+          <p class="text-[11px] text-slate-200 mt-1 bg-black/40 p-2 rounded border border-ongc-border/60">"${src.content_snippet}"</p>
         </div>
       `;
     });
 
     container.innerHTML = `
       <!-- AI Answer Card -->
-      <div class="bg-gradient-to-br from-dark-850 via-dark-800 to-purple-950/30 border border-purple-500/60 rounded-lg p-4 shadow-xl space-y-3">
-        <div class="flex items-center space-x-2 border-b border-dark-700 pb-2">
-          <i data-lucide="sparkles" class="w-5 h-5 text-purple-400"></i>
-          <h3 class="text-sm font-bold text-white">AI Technical Drilling Advisory</h3>
-          <span class="text-[10px] bg-purple-950 text-purple-300 px-2 py-0.5 rounded-full border border-purple-800 font-mono">Grounded RAG Output</span>
+      <div class="glass-panel border-l-4 border-amber-400 rounded-xl p-4 shadow-xl space-y-3 glass-panel-glow-gold">
+        <div class="flex items-center justify-between border-b border-ongc-border pb-2">
+          <div class="flex items-center space-x-2">
+            <i data-lucide="sparkles" class="w-5 h-5 text-amber-400"></i>
+            <h3 class="text-sm font-bold text-white font-outfit">ONGC Cognitive AI Drilling Advisory</h3>
+            <span class="text-[9.5px] bg-amber-950 text-amber-300 px-2 py-0.5 rounded-full border border-amber-800 font-mono font-bold">Grounded RAG Output</span>
+          </div>
+          <div class="flex items-center space-x-1.5">
+            <button onclick="speakAIText()" title="Listen to AI Voice Readout" class="p-1.5 rounded-lg bg-black/60 hover:bg-black/90 text-amber-300 border border-amber-500/40 text-xs flex items-center gap-1 shadow">
+              <i data-lucide="volume-2" class="w-3.5 h-3.5"></i>
+              <span class="hidden sm:inline text-[10px] font-bold">Voice Readout</span>
+            </button>
+            <button onclick="copyAIText()" title="Copy Answer" class="p-1.5 rounded-lg bg-black/60 hover:bg-black/90 text-slate-300 border border-ongc-border text-xs">
+              <i data-lucide="copy" class="w-3.5 h-3.5"></i>
+            </button>
+          </div>
         </div>
         
-        <div class="text-xs text-slate-200 leading-relaxed whitespace-pre-line prose prose-invert max-w-none">
+        <div class="text-xs text-slate-100 leading-relaxed whitespace-pre-line prose prose-invert max-w-none">
           ${data.ai_synthesis}
         </div>
       </div>
 
       <!-- Source Citations -->
       <div class="space-y-2">
-        <div class="text-xs font-bold uppercase tracking-wider text-slate-400 flex items-center gap-1.5">
+        <div class="text-xs font-bold uppercase tracking-wider text-slate-400 flex items-center gap-1.5 font-outfit">
           <i data-lucide="book-open" class="w-3.5 h-3.5 text-cyan-400"></i> Grounded Source Documents & Offset Incident Citations:
         </div>
         ${sourcesHtml}
@@ -80,5 +93,26 @@ async function executeRAGSearch() {
 
   } catch (err) {
     container.innerHTML = `<div class="p-4 bg-red-950 text-red-300 rounded text-xs">Error executing search: ${err.message}</div>`;
+  }
+}
+
+// Browser SpeechSynthesis Voice Readout
+function speakAIText() {
+  if (!('speechSynthesis' in window)) {
+    alert("Speech Synthesis not supported by browser.");
+    return;
+  }
+  window.speechSynthesis.cancel(); // Stop ongoing speech
+  const cleanText = currentAIText.replace(/[*#_`>]/g, '');
+  const utterance = new SpeechSynthesisUtterance(cleanText);
+  utterance.rate = 1.0;
+  utterance.pitch = 1.0;
+  window.speechSynthesis.speak(utterance);
+}
+
+function copyAIText() {
+  if (currentAIText) {
+    navigator.clipboard.writeText(currentAIText);
+    alert("AI Advisory copied to clipboard!");
   }
 }

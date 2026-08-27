@@ -1,111 +1,95 @@
 /* ==========================================================================
-   ONGC eRTMAC-NWIS (Nearby Wells Intelligence System)
-   Official Enterprise Stylesheet - Maharatna Corporate Theme (SIH Edition)
+   ONGC eRTMAC-NWIS | SIH 2026 Grand Finale Winning Edition
+   Premium Enterprise Design System (Glassmorphism & High-Tech Dark UI)
    ========================================================================== */
 
 @import url('https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500;600;700;800&family=Inter:wght@300;400;500;600;700;800&family=Outfit:wght@500;600;700;800;900&display=swap');
 
 :root {
   --ongc-red: #8B181B;
-  --ongc-red-dark: #660E10;
-  --ongc-red-light: #A31D24;
+  --ongc-red-dark: #550B0D;
+  --ongc-red-glow: rgba(220, 38, 38, 0.4);
   --ongc-gold: #D4AF37;
-  --ongc-gold-dark: #B8860B;
-  --ongc-amber: #F59E0B;
-  --bg-main: #060B14;
-  --bg-card: #0B1322;
-  --bg-card-hover: #101C30;
-  --border-card: #162540;
-  --text-primary: #F8FAFC;
-  --text-secondary: #94A3B8;
-  --text-muted: #64748B;
+  --ongc-gold-glow: rgba(212, 175, 55, 0.35);
   --accent-cyan: #06B6D4;
+  --accent-cyan-glow: rgba(6, 182, 212, 0.35);
   --accent-emerald: #10B981;
-  --accent-red: #EF4444;
+  --bg-main: #060A13;
+  --bg-card: rgba(13, 22, 38, 0.75);
+  --border-card: rgba(26, 43, 71, 0.7);
 }
 
 body {
   font-family: 'Inter', system-ui, -apple-system, sans-serif;
   background-color: var(--bg-main);
-  color: var(--text-primary);
+  background-image: 
+    radial-gradient(at 0% 0%, rgba(139, 24, 27, 0.15) 0px, transparent 50%),
+    radial-gradient(at 100% 0%, rgba(6, 182, 212, 0.08) 0px, transparent 50%),
+    radial-gradient(at 50% 100%, rgba(212, 175, 55, 0.05) 0px, transparent 50%);
+  background-attachment: fixed;
+  color: #F8FAFC;
   overflow-x: hidden;
 }
 
-.font-outfit {
-  font-family: 'Outfit', sans-serif;
-}
-
-.font-mono {
-  font-family: 'JetBrains Mono', monospace;
-}
+.font-outfit { font-family: 'Outfit', sans-serif; }
+.font-mono { font-family: 'JetBrains Mono', monospace; }
 
 /* Custom Scrollbars */
-::-webkit-scrollbar {
-  width: 6px;
-  height: 6px;
-}
-::-webkit-scrollbar-track {
-  background: #080E1A;
-}
-::-webkit-scrollbar-thumb {
-  background: #1C2D4B;
-  border-radius: 4px;
-}
-::-webkit-scrollbar-thumb:hover {
-  background: #2D4775;
+::-webkit-scrollbar { width: 5px; height: 5px; }
+::-webkit-scrollbar-track { background: #070D18; }
+::-webkit-scrollbar-thumb { background: #1C2D4A; border-radius: 3px; }
+::-webkit-scrollbar-thumb:hover { background: #2F4B7C; }
+
+/* Premium Glassmorphic Cards */
+.glass-panel {
+  background: rgba(11, 19, 34, 0.75);
+  backdrop-filter: blur(14px);
+  -webkit-backdrop-filter: blur(14px);
+  border: 1px solid rgba(28, 45, 75, 0.7);
+  box-shadow: 0 10px 30px -5px rgba(0, 0, 0, 0.5), inset 0 1px 0 rgba(255, 255, 255, 0.06);
+  transition: all 0.25s cubic-bezier(0.4, 0, 0.2, 1);
 }
 
-/* Navigation Tabs */
+.glass-panel:hover {
+  border-color: rgba(45, 72, 118, 0.85);
+}
+
+.glass-panel-glow-red {
+  box-shadow: 0 0 30px -5px rgba(239, 68, 68, 0.35), inset 0 0 15px rgba(239, 68, 68, 0.08);
+}
+
+.glass-panel-glow-gold {
+  box-shadow: 0 0 30px -5px rgba(212, 175, 55, 0.3), inset 0 0 15px rgba(212, 175, 55, 0.06);
+}
+
+.glass-panel-glow-cyan {
+  box-shadow: 0 0 30px -5px rgba(6, 182, 212, 0.25), inset 0 0 15px rgba(6, 182, 212, 0.05);
+}
+
+/* Tabs Styling */
 .ongc-tab-active {
   background: linear-gradient(135deg, #8B181B 0%, #B91C1C 100%);
   color: #FFFFFF;
   border-bottom: 2px solid #D4AF37;
-  box-shadow: 0 4px 14px rgba(185, 28, 28, 0.4);
+  box-shadow: 0 4px 15px rgba(185, 28, 28, 0.45);
 }
 
 .ongc-tab-inactive {
-  background: #0B1322;
+  background: rgba(11, 19, 34, 0.6);
   color: #94A3B8;
-  border: 1px solid #162540;
+  border: 1px solid rgba(28, 45, 75, 0.5);
 }
 
 .ongc-tab-inactive:hover {
-  background: #121F35;
+  background: rgba(18, 31, 53, 0.9);
   color: #F8FAFC;
-  border-color: #243B66;
+  border-color: #2D4775;
 }
 
-/* Glassmorphism Card Panels */
-.glass-panel {
-  background: rgba(11, 19, 34, 0.85);
-  backdrop-filter: blur(12px);
-  -webkit-backdrop-filter: blur(12px);
-  border: 1px solid rgba(30, 48, 80, 0.6);
-  box-shadow: 0 8px 32px 0 rgba(0, 0, 0, 0.37);
-}
-
-.glass-panel-glow-red {
-  box-shadow: 0 0 25px -5px rgba(239, 68, 68, 0.3), inset 0 0 15px rgba(239, 68, 68, 0.08);
-}
-
-.glass-panel-glow-cyan {
-  box-shadow: 0 0 25px -5px rgba(6, 182, 212, 0.25), inset 0 0 15px rgba(6, 182, 212, 0.05);
-}
-
-/* Pulse animation for active drilling rig */
-@keyframes pulse-ring-ongc {
-  0% {
-    transform: scale(0.6);
-    opacity: 0.9;
-  }
-  100% {
-    transform: scale(2.4);
-    opacity: 0;
-  }
-}
-
-.rig-pulse-marker {
-  position: relative;
+/* Live Pulse Marker for Target Rig */
+@keyframes pulse-ring-glow {
+  0% { transform: scale(0.6); opacity: 1; }
+  100% { transform: scale(2.5); opacity: 0; }
 }
 
 .rig-pulse-marker::after {
@@ -117,13 +101,12 @@ body {
   height: 40px;
   border-radius: 50%;
   border: 2px solid #06B6D4;
-  animation: pulse-ring-ongc 2s cubic-bezier(0.215, 0.61, 0.355, 1) infinite;
+  animation: pulse-ring-glow 2s cubic-bezier(0.215, 0.61, 0.355, 1) infinite;
 }
 
-/* Leaflet Dark Custom Map */
+/* Leaflet Dark Theme */
 .leaflet-container {
   background-color: #040710 !important;
-  font-family: 'Inter', sans-serif !important;
 }
 
 .leaflet-popup-content-wrapper {
@@ -131,30 +114,17 @@ body {
   color: #F8FAFC !important;
   border: 1px solid #243B66 !important;
   border-radius: 8px !important;
-  box-shadow: 0 10px 25px -5px rgba(0, 0, 0, 0.8) !important;
+  box-shadow: 0 12px 30px rgba(0, 0, 0, 0.85) !important;
 }
 
 .leaflet-popup-tip {
   background: #0B1322 !important;
 }
 
-/* Print Optimization for Official ONGC Reports */
+/* Print Styling */
 @media print {
-  body {
-    background: #FFFFFF !important;
-    color: #000000 !important;
-  }
-  header, nav, footer, #proactive-alert-banner, .no-print, button, .sim-controller {
-    display: none !important;
-  }
-  #view-reports {
-    display: block !important;
-  }
-  #report-sheet-container {
-    background: #FFFFFF !important;
-    color: #000000 !important;
-    border: 1px solid #CCCCCC !important;
-    box-shadow: none !important;
-    padding: 0 !important;
-  }
+  body { background: #FFFFFF !important; color: #000000 !important; }
+  header, nav, footer, button, #proactive-alert-banner { display: none !important; }
+  #view-reports { display: block !important; }
+  #report-sheet-container { background: #FFFFFF !important; color: #000000 !important; border: 1px solid #CCC !important; }
 }
