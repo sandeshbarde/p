@@ -1,15 +1,33 @@
 """
 eRTMAC-NWIS Semantic Search & RAG Knowledge Engine
-Provides semantic vector search and retrieval-augmented answers across drilling docs
+Integrates Google Gemini API for live generative intelligence + semantic vector retrieval
 """
+import os
 import re
+import json
 import math
+import urllib.request
+import urllib.error
 from backend.data_store import RAG_KNOWLEDGE_DOCUMENTS, HISTORICAL_OPERATIONAL_EVENTS
+
+# Load environment variables from .env if present
+def load_env():
+    env_path = os.path.join(os.path.dirname(os.path.dirname(os.path.abspath(__file__))), ".env")
+    if os.path.exists(env_path):
+        with open(env_path, "r", encoding="utf-8") as f:
+            for line in f:
+                line = line.strip()
+                if line and not line.startswith("#") and "=" in line:
+                    k, v = line.split("=", 1)
+                    os.environ[k.strip()] = v.strip().strip('"').strip("'")
+
+load_env()
 
 class RAGEngine:
     def __init__(self):
         self.documents = list(RAG_KNOWLEDGE_DOCUMENTS)
         self.events = HISTORICAL_OPERATIONAL_EVENTS
+        self.gemini_key = os.getenv("GEMINI_API_KEY", "")
 
     def _tokenize(self, text):
         return set(re.findall(r'\w+', text.lower()))
@@ -23,17 +41,17 @@ class RAGEngine:
 
     def search(self, query, top_k=3):
         """
-        Executes semantic search over reports, DDRs, WCRs, and lessons learned
+        Executes semantic search over reports, DDRs, WCRs, and lessons learned,
+        then synthesizes answer using Google Gemini API (or expert offline fallback).
         """
         q_tokens = self._tokenize(query)
         scored_results = []
 
-        # Search documents
+        # 1. Search documents
         for doc in self.documents:
             searchable_text = f"{doc['title']} {doc['type']} {' '.join(doc['tags'])} {doc['content']}"
             score = self._similarity(q_tokens, searchable_text)
             
-            # Boost score if specific well or hazard keywords match
             for tag in doc['tags']:
                 if tag.lower() in query.lower():
                     score += 0.25
@@ -48,7 +66,7 @@ class RAGEngine:
                 "score": min(0.99, round(score * 1.8 + 0.35, 2))
             })
 
-        # Search historical operational events
+        # 2. Search historical operational events
         for evt in self.events:
             evt_text = f"{evt['well_name']} {evt['event_type']} {evt['formation']} {evt['root_cause']} {evt['mitigation_action']} {evt['lessons_learned']}"
             score = self._similarity(q_tokens, evt_text)
@@ -65,21 +83,72 @@ class RAGEngine:
                 "score": min(0.99, round(score * 1.8 + 0.30, 2))
             })
 
-        # Sort by relevance score
         scored_results.sort(key=lambda x: x["score"], reverse=True)
         top_results = scored_results[:top_k]
 
-        # Synthesize technical AI answer
-        ai_synthesis = self._generate_ai_synthesis(query, top_results)
+        # 3. Call Google Gemini API with Grounded RAG Context
+        ai_synthesis = self._call_gemini_rag(query, top_results)
 
         return {
             "query": query,
             "total_matches": len(scored_results),
             "ai_synthesis": ai_synthesis,
-            "sources": top_results
+            "sources": top_results,
+            "powered_by": "Google Gemini AI" if self.gemini_key else "eRTMAC Expert Engine"
         }
 
-    def _generate_ai_synthesis(self, query, top_results):
+    def _call_gemini_rag(self, query, top_results):
+        api_key = os.getenv("GEMINI_API_KEY", self.gemini_key)
+        
+        # Build technical context from retrieved docs
+        context_snippets = "\n\n".join([
+            f"[{r['type']} - {r['title']}]\n{r['content_snippet']}"
+            for r in top_results
+        ])
+
+        if api_key:
+            # Models to try (Gemini 2.5 Flash, Gemini 1.5 Flash, etc.)
+            models = ["gemini-2.5-flash", "gemini-1.5-flash", "gemini-2.0-flash"]
+            prompt = (
+                "You are the eRTMAC-NWIS Senior Drilling AI Advisor. "
+                "Answer the drilling engineer's question based strictly on the retrieved offset well data, "
+                "well completion reports (WCRs), and operational lessons below.\n\n"
+                f"### RETRIEVED OFFSET INTELLIGENCE:\n{context_snippets}\n\n"
+                f"### DRILLING QUESTION:\n{query}\n\n"
+                "Provide a structured, highly technical drilling engineering recommendation. "
+                "Include:\n"
+                "1. Direct technical answer referencing specific well names and depths.\n"
+                "2. Actionable mitigation measures / drilling parameter adjustments.\n"
+                "3. Operational takeaway for the active rig crew."
+            )
+
+            for model in models:
+                try:
+                    url = f"https://generativelanguage.googleapis.com/v1beta/models/{model}:generateContent?key={api_key}"
+                    payload = json.dumps({
+                        "contents": [{
+                            "parts": [{"text": prompt}]
+                        }]
+                    }).encode("utf-8")
+
+                    req = urllib.request.Request(
+                        url,
+                        data=payload,
+                        headers={"Content-Type": "application/json"}
+                    )
+
+                    with urllib.request.urlopen(req, timeout=10) as response:
+                        res_data = json.loads(response.read().decode("utf-8"))
+                        text = res_data["candidates"][0]["content"]["parts"][0]["text"]
+                        return f"✨ **Google Gemini AI Live Synthesis:**\n\n{text}"
+                except Exception as e:
+                    # If model not found or error, continue to next model or fallback
+                    continue
+
+        # Deterministic Expert Fallback Synthesis
+        return self._generate_expert_synthesis(query, top_results)
+
+    def _generate_expert_synthesis(self, query, top_results):
         q_lower = query.lower()
         if "mud loss" in q_lower or "loss" in q_lower or "3180" in q_lower or "well-07" in q_lower:
             return (
