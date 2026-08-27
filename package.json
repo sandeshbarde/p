@@ -1,0 +1,23 @@
+{
+  "name": "ertmac-nwis",
+  "version": "2.4.0",
+  "description": "eRTMAC-NWIS (Nearby Wells Intelligence System) AI-Powered Drilling Decision Support Platform",
+  "main": "start_app.py",
+  "scripts": {
+    "dev": "python start_app.py",
+    "start": "python start_app.py",
+    "test": "python test_server.py",
+    "serve": "uvicorn backend.server:app --host 127.0.0.1 --port 8000 --reload"
+  },
+  "keywords": [
+    "drilling",
+    "oil-and-gas",
+    "rtmac",
+    "nwis",
+    "rag",
+    "ai",
+    "decision-support"
+  ],
+  "author": "PetroGlobal E&P / AI Drilling Intelligence",
+  "license": "ISC"
+}
