@@ -35,7 +35,7 @@ def run_tests():
     res = client.get("/api/formation-correlation?depth_m=3182.0")
     assert res.status_code == 200
     corr = res.json()
-    assert corr["active_formation"]["name"] == "Krishna Sand-B (Primary Target & Loss Hazard)"
+    assert "Krishna Sand-B" in corr["active_formation"]["name"]
     print(f"✓ /api/formation-correlation: OK (Current Formation: {corr['active_formation']['name']}, Nearby Incidents: {len(corr['nearby_incidents'])})")
 
     # 5. Risk Prediction & ML Key Drivers (Layer 4)

@@ -37,7 +37,7 @@ document.addEventListener('DOMContentLoaded', async () => {
 // --- Tab Routing ---
 function switchTab(tabName) {
   activeTab = tabName;
-  const views = ['dashboard', 'correlation', 'timeline', 'rag', 'ingestion', 'reports'];
+  const views = ['dashboard', 'correlation', 'timeline', 'rag', 'ingestion', 'reports', 'wellbore3d'];
   
   views.forEach(v => {
     const el = document.getElementById(`view-${v}`);
@@ -51,9 +51,9 @@ function switchTab(tabName) {
     }
     if (btn) {
       if (v === tabName) {
-        btn.className = 'tab-active px-3 py-1.5 rounded font-medium flex items-center space-x-1.5 transition';
+        btn.className = 'ongc-tab-active px-3 py-1.5 rounded font-semibold flex items-center space-x-1.5 transition';
       } else {
-        btn.className = 'tab-inactive px-3 py-1.5 rounded font-medium flex items-center space-x-1.5 transition';
+        btn.className = 'ongc-tab-inactive px-3 py-1.5 rounded font-semibold flex items-center space-x-1.5 transition';
       }
     }
   });
@@ -62,6 +62,8 @@ function switchTab(tabName) {
     loadCorrelationView(currentDepth);
   } else if (tabName === 'reports') {
     generateReport();
+  } else if (tabName === 'wellbore3d') {
+    if (window.init3DWellboreCanvas) window.init3DWellboreCanvas();
   }
 
   if (window.lucide) lucide.createIcons();

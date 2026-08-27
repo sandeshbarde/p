@@ -1,13 +1,41 @@
-/* eRTMAC-NWIS Custom High-Tech Drilling Operations Stylesheet */
+/* ==========================================================================
+   ONGC eRTMAC-NWIS (Nearby Wells Intelligence System)
+   Official Enterprise Stylesheet - Maharatna Corporate Theme (SIH Edition)
+   ========================================================================== */
 
-@import url('https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500;700;800&family=Inter:wght@300;400;500;600;700;800&display=swap');
+@import url('https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500;600;700;800&family=Inter:wght@300;400;500;600;700;800&family=Outfit:wght@500;600;700;800;900&display=swap');
+
+:root {
+  --ongc-red: #8B181B;
+  --ongc-red-dark: #660E10;
+  --ongc-red-light: #A31D24;
+  --ongc-gold: #D4AF37;
+  --ongc-gold-dark: #B8860B;
+  --ongc-amber: #F59E0B;
+  --bg-main: #060B14;
+  --bg-card: #0B1322;
+  --bg-card-hover: #101C30;
+  --border-card: #162540;
+  --text-primary: #F8FAFC;
+  --text-secondary: #94A3B8;
+  --text-muted: #64748B;
+  --accent-cyan: #06B6D4;
+  --accent-emerald: #10B981;
+  --accent-red: #EF4444;
+}
 
 body {
   font-family: 'Inter', system-ui, -apple-system, sans-serif;
-  background-color: #070d18;
+  background-color: var(--bg-main);
+  color: var(--text-primary);
+  overflow-x: hidden;
 }
 
-font-mono, .font-mono {
+.font-outfit {
+  font-family: 'Outfit', sans-serif;
+}
+
+.font-mono {
   font-family: 'JetBrains Mono', monospace;
 }
 
@@ -17,60 +45,61 @@ font-mono, .font-mono {
   height: 6px;
 }
 ::-webkit-scrollbar-track {
-  background: #0b1325;
+  background: #080E1A;
 }
 ::-webkit-scrollbar-thumb {
-  background: #1e293b;
-  border-radius: 3px;
+  background: #1C2D4B;
+  border-radius: 4px;
 }
 ::-webkit-scrollbar-thumb:hover {
-  background: #334155;
+  background: #2D4775;
 }
 
-/* Navigation Tabs Styling */
-.tab-active {
-  background: linear-gradient(135deg, #0284c7 0%, #0369a1 100%);
-  color: #ffffff;
-  box-shadow: 0 2px 8px rgba(2, 132, 199, 0.35);
+/* Navigation Tabs */
+.ongc-tab-active {
+  background: linear-gradient(135deg, #8B181B 0%, #B91C1C 100%);
+  color: #FFFFFF;
+  border-bottom: 2px solid #D4AF37;
+  box-shadow: 0 4px 14px rgba(185, 28, 28, 0.4);
 }
 
-.tab-inactive {
-  background: #0f1a30;
-  color: #94a3b8;
-  border: 1px solid #1b2d52;
+.ongc-tab-inactive {
+  background: #0B1322;
+  color: #94A3B8;
+  border: 1px solid #162540;
 }
 
-.tab-inactive:hover {
-  background: #152442;
-  color: #f1f5f9;
+.ongc-tab-inactive:hover {
+  background: #121F35;
+  color: #F8FAFC;
+  border-color: #243B66;
 }
 
-/* Map Custom Styling */
-.leaflet-container {
-  background-color: #020617 !important;
-  font-family: 'Inter', sans-serif !important;
+/* Glassmorphism Card Panels */
+.glass-panel {
+  background: rgba(11, 19, 34, 0.85);
+  backdrop-filter: blur(12px);
+  -webkit-backdrop-filter: blur(12px);
+  border: 1px solid rgba(30, 48, 80, 0.6);
+  box-shadow: 0 8px 32px 0 rgba(0, 0, 0, 0.37);
 }
 
-.leaflet-popup-content-wrapper {
-  background: #0f1a30 !important;
-  color: #f8fafc !important;
-  border: 1px solid #1e293b !important;
-  border-radius: 8px !important;
-  box-shadow: 0 10px 25px -5px rgba(0, 0, 0, 0.6) !important;
+.glass-panel-glow-red {
+  box-shadow: 0 0 25px -5px rgba(239, 68, 68, 0.3), inset 0 0 15px rgba(239, 68, 68, 0.08);
 }
 
-.leaflet-popup-tip {
-  background: #0f1a30 !important;
+.glass-panel-glow-cyan {
+  box-shadow: 0 0 25px -5px rgba(6, 182, 212, 0.25), inset 0 0 15px rgba(6, 182, 212, 0.05);
 }
 
 /* Pulse animation for active drilling rig */
-@keyframes pulse-ring {
+@keyframes pulse-ring-ongc {
   0% {
     transform: scale(0.6);
     opacity: 0.9;
   }
   100% {
-    transform: scale(2.2);
+    transform: scale(2.4);
     opacity: 0;
   }
 }
@@ -84,29 +113,48 @@ font-mono, .font-mono {
   position: absolute;
   top: -10px;
   left: -10px;
-  width: 38px;
-  height: 38px;
+  width: 40px;
+  height: 40px;
   border-radius: 50%;
-  border: 2px solid #06b6d4;
-  animation: pulse-ring 2s cubic-bezier(0.215, 0.61, 0.355, 1) infinite;
+  border: 2px solid #06B6D4;
+  animation: pulse-ring-ongc 2s cubic-bezier(0.215, 0.61, 0.355, 1) infinite;
 }
 
-/* Print Optimization for Reports */
+/* Leaflet Dark Custom Map */
+.leaflet-container {
+  background-color: #040710 !important;
+  font-family: 'Inter', sans-serif !important;
+}
+
+.leaflet-popup-content-wrapper {
+  background: #0B1322 !important;
+  color: #F8FAFC !important;
+  border: 1px solid #243B66 !important;
+  border-radius: 8px !important;
+  box-shadow: 0 10px 25px -5px rgba(0, 0, 0, 0.8) !important;
+}
+
+.leaflet-popup-tip {
+  background: #0B1322 !important;
+}
+
+/* Print Optimization for Official ONGC Reports */
 @media print {
   body {
-    background: #ffffff !important;
+    background: #FFFFFF !important;
     color: #000000 !important;
   }
-  header, nav, footer, #proactive-alert-banner, button {
+  header, nav, footer, #proactive-alert-banner, .no-print, button, .sim-controller {
     display: none !important;
   }
   #view-reports {
     display: block !important;
   }
   #report-sheet-container {
-    background: #ffffff !important;
+    background: #FFFFFF !important;
     color: #000000 !important;
-    border: 1px solid #cccccc !important;
+    border: 1px solid #CCCCCC !important;
     box-shadow: none !important;
+    padding: 0 !important;
   }
 }
