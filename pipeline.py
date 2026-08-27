@@ -19,45 +19,25 @@ from llm_extractor import run_extraction, get_llm_client
 from db import init_db, store_extraction_result, get_connection
 
 
+from doc_router import DocumentRouter
+
+
 def process_single_pdf(file_path: str, db_path: str = "nwis.db") -> ExtractionResult:
-    """Processes a single PDF through ingest -> route -> extract -> validate -> store."""
+    """Processes a single PDF through ingest -> route (Digital vs VLM) -> extract -> validate -> store."""
     doc_name = os.path.basename(file_path)
     print(f"\n[INGESTING] {doc_name} ...")
 
-    # 1. Ingestion & classification
-    ingest_res = ingest_pdf(file_path)
+    router = DocumentRouter(db_path=db_path)
+    result, route_name = router.route_and_extract(file_path)
 
-    # 2. Routing
-    if not ingest_res.is_digital_native:
-        warning_msg = " | ".join(ingest_res.warnings) if ingest_res.warnings else "Non-digital scanned document."
-        print(f"  ⚠️  [ROUTED TO MANUAL_FLAG] {warning_msg}")
-        result = ExtractionResult(
-            source_doc=doc_name,
-            extraction_method=ExtractionMethod.MANUAL_FLAG,
-            well_header=WellHeader(well_id="UNKNOWN"),
-            events=[],
-            overall_confidence=ConfidenceLevel.LOW,
-            processing_notes=f"Scanned/image-based PDF. {warning_msg}"
-        )
-    else:
-        print(f"  ✓  [DIGITAL-NATIVE DETECTED] ({ingest_res.avg_chars_per_page:.1f} avg chars/page across {len(ingest_res.pages)} pages)")
-        # 3. LLM Extraction & Validation
-        result = run_extraction(
-            document_text=ingest_res.concatenated_text,
-            source_doc=doc_name,
-            extraction_method=ExtractionMethod.DIGITAL_PARSE
-        )
+    print(f"  ⚡  [ROUTED TO] {route_name}")
 
-    # 4. Storage
-    store_extraction_result(result, db_path=db_path)
-
-    # 5. Summary Log
+    # Summary Log
     well_id = result.well_header.well_id
     evt_count = len(result.events)
     conf = result.overall_confidence.value.upper()
-    needs_review = "YES ⚠️" if result.overall_confidence == ConfidenceLevel.LOW else "NO ✓"
+    needs_review = "YES ⚠️ (Flagged for Review)" if result.overall_confidence == ConfidenceLevel.LOW else "NO ✓"
 
-    print(f"  ✓  [STORED] Well: {well_id} | Events: {evt_count} | Confidence: {conf} | Needs Review: {needs_review}")
     for idx, evt in enumerate(result.events, 1):
         print(f"      - Event {idx}: [{evt.event_type.value.upper()}] @ {evt.depth_m or 'N/A'}m (P.{evt.source_page or '?'}) -> {evt.description[:65]}...")
 
